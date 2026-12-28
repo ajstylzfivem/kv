@@ -1,0 +1,382 @@
+<!doctype html><meta charset="utf-8">
+<style>
+:root{--bg:#101418;--panel:#1a2027;--line:#2c3640;--ink:#f0f2f3;--dim:#8d9ba6;--brass:#e0b352;--red:#e2645c}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:transparent;height:100%;font:14px "Bahnschrift","Segoe UI",sans-serif;color:var(--ink)}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+#app{display:none;position:fixed;inset:0;margin:auto;width:min(1240px,96vw);height:min(820px,94vh);grid-template:100%/230px minmax(0,1fr);background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 30px 80px #000b}
+aside{display:flex;flex-direction:column;gap:10px;padding:16px 10px;background:var(--panel);min-height:0}
+input,textarea{background:#0b0e11;border:1px solid var(--line);border-radius:7px;color:var(--ink);font:inherit;padding:8px 10px}
+button{font:inherit;color:var(--ink);background:none;border:1px solid transparent;border-radius:7px;cursor:pointer;padding:8px 13px}
+#list{overflow:auto;flex:1}
+#list button{display:flex;justify-content:space-between;width:100%;padding:11px 12px;margin-bottom:3px}
+#list button:hover{background:#ffffff0c}#list button.on{background:var(--brass);color:#15110a;font-weight:600}
+main,#meta{display:flex;flex-direction:column;min-height:0}
+header,footer{display:flex;gap:12px;align-items:center;padding:14px 20px}
+header{border-bottom:1px solid var(--line);background:radial-gradient(500px 140px at 20% 0,#e0b35230,transparent)}
+header img{height:58px;max-width:110px;object-fit:contain}
+.name{flex:1;min-width:0}h1{font-size:30px;font-stretch:condensed}.name small{color:var(--dim)}
+footer{border-top:1px solid var(--line)}#msg{flex:1;color:var(--dim)}#msg.dirty{color:var(--brass)}
+.alt{border-color:var(--line)}.alt:hover{border-color:var(--brass)}
+.go{background:var(--brass);color:#15110a;font-weight:600;padding:9px 22px}
+#body{flex:1;overflow:auto;padding:16px 20px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{background:var(--panel);border-color:var(--line);height:122px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.tile img{height:58px;max-width:100%;object-fit:contain}
+.tile:hover{border-color:var(--brass);background:#e0b35214}
+.tile.mod{box-shadow:inset 0 -3px var(--brass)}.tile.off{color:var(--red);border-color:#e2645c66}
+#stats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:12px}
+.stat b{float:right;color:var(--brass)}.stat i{display:block;clear:both;height:6px;border-radius:3px;margin-top:4px;background:linear-gradient(90deg,var(--brass) var(--p),var(--line) var(--p))}
+#presets{display:flex;gap:8px;align-items:center;margin-bottom:12px;color:var(--dim)}
+#form{columns:3 270px;column-gap:12px}
+section{break-inside:avoid;background:var(--panel);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+h2{font-size:15px;color:var(--brass);margin-bottom:2px}
+.row{display:grid;grid-template-columns:1fr auto;gap:5px 10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.row small{display:block;color:var(--dim);font-size:11px}.row.changed label{color:var(--brass)}
+.step{display:flex;align-items:center}.step button{padding:4px 9px;color:var(--dim)}.step input{width:60px;text-align:center;padding:5px}
+input::-webkit-inner-spin-button{display:none}
+input[type=range]{grid-column:1/-1;width:100%;-webkit-appearance:none;height:4px;padding:0;border:0;background:linear-gradient(90deg,var(--brass) var(--p),var(--line) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--ink)}
+input[type=checkbox]{-webkit-appearance:none;width:40px;height:22px;border-radius:11px;padding:0;cursor:pointer;background:radial-gradient(circle at 11px 50%,#fff 7px,transparent 8px) var(--line)}
+input[type=checkbox]:checked{background:radial-gradient(circle at 29px 50%,#fff 7px,transparent 8px) var(--brass)}
+textarea{grid-column:1/-1;height:70px;resize:vertical}
+#meta{display:none;grid-column:2;overflow:auto;gap:10px;padding:16px 20px}
+.bar{display:flex;gap:8px;flex-wrap:wrap}
+#xml{flex:1;min-height:220px;height:auto;font:12px Consolas,monospace;white-space:pre}
+#quick label{display:inline-block;margin:0 10px 6px 0;font-size:12px}#quick input{display:block;width:110px}
+.i{display:inline-block;width:15px;height:15px;margin-left:6px;border:1px solid var(--dim);border-radius:50%;color:var(--dim);font:italic 11px/13px Georgia,serif;text-align:center;cursor:help}
+.i:hover,.i:focus{border-color:var(--brass);color:var(--brass)}
+#tip{display:none;position:fixed;z-index:10;max-width:270px;padding:9px 12px;background:#05070a;border:1px solid var(--brass);border-radius:8px;font-size:13px;line-height:1.4;pointer-events:none}
+#filters{display:flex;gap:8px;margin-bottom:12px}#filters button.on{border-color:var(--brass);color:var(--brass)}
+:focus-visible{outline:2px solid var(--brass)}
+.brand{padding:0 4px;color:var(--brass);font-size:16px;white-space:nowrap}
+/* larger, clearer layout */
+body{font-size:15px}
+#app{width:min(1400px,97vw);height:min(920px,96vh);grid-template:100%/260px minmax(0,1fr)}
+.brand{color:#fff;font-size:34px;font-stretch:condensed;line-height:1;padding:4px 6px 14px;border-bottom:3px solid var(--brass)}
+#find{padding:11px 12px}
+#list button{font-size:16px}
+h1{font-size:34px}h2{font-size:18px;margin-bottom:6px}
+section{padding:14px 16px}
+.row{padding:10px 0}.row small{font-size:12.5px}
+.stat i{height:8px}
+#presets{flex-wrap:wrap}
+textarea{height:84px}
+@media(max-width:900px){#app{grid-template-columns:200px minmax(0,1fr)}.brand{font-size:28px}#stats{grid-template-columns:repeat(2,1fr)}}
+.big{grid-column:1/-1;background:var(--brass);color:#15110a;font-weight:600;padding:11px}
+.picked{grid-column:1/-1;color:var(--dim);font-size:12.5px}
+#att{display:none;position:fixed;inset:0;cursor:grab;user-select:none}
+#att h1{position:absolute;top:4vh;left:4vw;font-size:44px;text-shadow:0 2px 8px #000}
+#attdone{position:absolute;top:4vh;right:4vw;cursor:pointer}
+#attnote{position:absolute;top:11vh;left:4vw;color:#fff;text-shadow:0 1px 4px #000}
+#slots{position:absolute;left:4vw;right:4vw;bottom:4vh;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.slot{min-width:150px;background:#101418e8;border-color:var(--line);text-align:left;padding:10px 14px}
+.slot small{display:block;color:var(--dim)}.slot.on{border-color:var(--brass)}
+#options{position:absolute;left:4vw;right:4vw;bottom:15vh;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#options button{background:#101418e8;border-color:var(--line)}#options button.on{background:var(--brass);color:#15110a}
+#att h1,#attnote:not(:empty){background:#101418e8;border-radius:8px;padding:6px 14px}
+#attnote{top:13vh!important}
+#quick{flex:none}#quick details{background:var(--panel);border-radius:8px;padding:8px 12px;margin-bottom:8px}#quick summary{cursor:pointer;color:var(--brass);margin-bottom:6px}
+#quick label{vertical-align:top;width:230px;overflow:hidden}#quick input{width:220px}
+</style>
+<div id="tip" role="tooltip"></div>
+<div id="att"><h1 id="attname"></h1><div id="attnote"></div><button class="go" id="attdone">Save and close</button><div id="options"></div><div id="slots"></div></div>
+<div id="app">
+ <aside><b class="brand">KV-Weapons</b><input id="find" placeholder="Search all weapons"><div id="list"></div><button class="go" id="dummy">Test on dummy</button><button class="alt" id="toMeta">Meta files</button></aside>
+ <main id="main">
+  <header><button class="alt" id="up">Back</button><img id="pic" alt=""><div class="name"><h1 id="title"></h1><small id="sub"></small></div><button class="alt" id="all">Edit all</button><button class="alt" id="close">Close (Esc)</button></header>
+  <div id="body"><div id="filters"></div><div id="tiles" class="tiles"></div><div id="editor"><div id="stats"></div><div id="presets">Presets</div><div id="form"></div></div></div>
+  <footer id="foot"><span id="msg"></span><button class="alt" id="reset">Reset changes</button><button class="go" id="save">Save weapon</button></footer>
+ </main>
+ <div id="meta">
+  <div class="bar"><input id="mname" placeholder="File name, e.g. mypistol"><button class="alt" id="mopen">Open</button><button class="go" id="msave">Save meta</button><button class="alt" id="back">Back</button><button class="alt" id="mclose">Close</button></div>
+  <div class="bar" id="files"></div><div id="mmsg"></div><div id="quick"></div>
+  <textarea id="xml" spellcheck="false" placeholder="Paste a whole weapons.meta here (components, archetypes and animations metas work too)"></textarea>
+ </div>
+</div>
+<script>
+const SPEC={
+ 'Damage and range':[['enabled','Allowed','Off means nobody can hold it'],['bodyHits','Hits to kill','Default is normal weapon damage'],['headshot','Headshots to kill','1 to 100. Empty keeps the normal headshot'],['limbs','Arm and leg damage','1 is normal',0,5,.05],['maxRange','Max range (m)','0 is off',0,2000,5],['takedowns','Close range kill moves','Off stops one-tap takedown animations'],['lunge','Lunge attack','Off stops running and long reach attacks']],
+ 'Recoil':[['recoil','Upward kick','Added per shot',0,10,.05],['sideRecoil','Side kick','Random left or right',0,10,.05],['shake','Camera shake','-1 is game default',-1,10,.1]],
+ 'Firing and ammo':[['fireDelay','Delay between shots (ms)','Can only slow it down',0,5000,10],['semiAuto','Semi-auto','One shot per click'],['clipSize','Magazine size','0 is default',0,9999,1],['infiniteAmmo','Infinite ammo','']],
+ 'Appearance':[['tint','Tint','-1 leaves it alone',-1,31,1],['attachments','Attachments','Pick them on the weapon']]
+};
+const INFO={
+ takedowns:'Takedowns and stealth kills that drop someone in one move. Turn off to stop them while this weapon is held.',
+ bodyHits:'How many body hits it takes to kill a player on full health. Armour adds extra hits.',
+ lunge:'Turn off to block attacks while running, or when someone is close but out of arm’s reach.',
+ enabled:'Turn off to block this weapon. A player who tries to hold it is switched to empty hands.',
+ damage:'Multiplies the damage each hit does. 0.5 is half, 2 is double, 0 does no damage.',
+ headshot:'How many hits to the head or neck it takes to kill a player on full health. Armour does not protect the head.',
+ limbs:'Multiplies damage when an arm or leg is hit.',
+ maxRange:'Hits on people further away than this many metres are cancelled. 0 means no limit.',
+ recoil:'How far the camera jumps upwards after each shot. Higher is harder to control.',
+ sideRecoil:'How far the camera jerks left or right, at random, after each shot.',
+ shake:'How much the screen shakes when firing. -1 keeps the normal game shake, 0 removes it.',
+ fireDelay:'Minimum wait between shots in milliseconds. 1000 is one second. It cannot make a gun fire faster than normal.',
+ semiAuto:'One shot per click. The player must let go of the trigger before firing again.',
+ clipSize:'Most rounds allowed in one magazine. 0 keeps the normal size. A bigger size only works on guns with a meta file, after a server restart.',
+ infiniteAmmo:'The weapon never runs out of ammo.',
+ tint:'Forces a weapon colour by number. -1 leaves the colour as it is.',
+ attachments:'Parts given to the weapon whenever it is drawn. Saved when you close the attachment screen.'
+};
+const TIPS={Default:'Puts every setting back to normal.','No recoil':'Removes upward kick, side kick and camera shake.',Realistic:'More damage and recoil.',Arcade:'Less damage and no recoil.'};
+const info=text=>{const i=el('span',{className:'i',textContent:'i',tabIndex:0});i.setAttribute('data-tip',text);return i};
+function tip(e){
+ const t=e.target.closest&&e.target.closest('[data-tip]'),box=$('tip');
+ if(!t){box.style.display='none';return}
+ box.textContent=t.getAttribute('data-tip');box.style.display='block';
+ const r=t.getBoundingClientRect();
+ box.style.left=Math.max(8,Math.min(innerWidth-box.offsetWidth-8,r.left-20))+'px';
+ box.style.top=(r.bottom+box.offsetHeight+12>innerHeight?r.top-box.offsetHeight-8:r.bottom+8)+'px';
+}
+for(const type of ['mouseover','focusin'])addEventListener(type,tip);
+addEventListener('scroll',()=>$('tip').style.display='none',true);
+const DEF={enabled:true,damage:1,headshot:-1,limbs:1,maxRange:0,recoil:0,sideRecoil:0,shake:-1,fireDelay:0,semiAuto:false,clipSize:0,infiniteAmmo:false,tint:-1,takedowns:true,bodyHits:-1,lunge:true};
+const PRESETS={Default:DEF,'No recoil':{recoil:0,sideRecoil:0,shake:0},Realistic:{damage:1,bodyHits:4,recoil:.6,sideRecoil:.3},Arcade:{damage:1,bodyHits:8,recoil:0,sideRecoil:0}};
+const $=id=>document.getElementById(id);
+const el=(tag,props={})=>Object.assign(document.createElement(tag),props);
+const post=(a,d={})=>fetch(`https://${GetParentResourceName()}/${a}`,{method:'POST',body:JSON.stringify(d)});
+let weapons={},groups=[],LABELS={},name=null,cat='',draft={},members=[],touched=new Set();
+const pretty=n=>LABELS[n]||n.replace('WEAPON_','').replace(/_/g,' ').toLowerCase().replace(/^./,c=>c.toUpperCase());
+const title=t=>t==='SMGS'?'SMGs':t[0]+t.slice(1).toLowerCase();
+const label=n=>weapons[n]?pretty(n):title(n);
+const catOf=n=>groups.find(g=>g.names.includes(n));
+const image=n=>`nui://ox_inventory/web/images/${n}.png`;
+const qbImage=n=>`nui://qb-inventory/html/images/${n.toLowerCase()}.png`;
+// try the ox picture first, then the qb one, then hide it
+const fallback=(img,n,gone)=>{img.onerror=()=>{img.onerror=gone;img.src=qbImage(n)};img.src=image(n)};
+const modified=n=>Object.keys(DEF).some(k=>weapons[n][k]!==DEF[k]);
+const status=(text,dirty)=>{$('msg').textContent=text;$('msg').className=dirty?'dirty':''};
+let filter='All',clip=null,armed=0;
+// unsaved edits need a second click before they are thrown away
+function safe(){
+ if(!name||!touched.size||Date.now()<armed)return true;
+ armed=Date.now()+3000;status('Unsaved changes. Do that again to discard them.',true);return false;
+}
+const FILTERS={All:()=>true,Changed:n=>modified(n),Blocked:n=>!weapons[n].enabled};
+function list(){
+ $('list').textContent='';
+ for(const g of groups){
+  const b=el('button',{textContent:title(g.title),className:g.title===cat?'on':'',onclick:()=>{if(safe()){$('find').value='';show(g.title)}}});
+  b.append(el('span',{textContent:g.names.length}));$('list').append(b);
+ }
+}
+function screen(editing){
+ $('tip').style.display='none';
+ $('tiles').style.display=editing?'none':'grid';$('filters').style.display=editing?'none':'';$('editor').style.display=editing?'':'none';
+ $('foot').style.display=editing?'':'none';$('up').style.display=editing?'':'none';$('all').style.display=editing?'none':'';
+}
+function show(t){
+ const g=groups.find(x=>x.title===t)||groups[0],q=$('find').value.trim().toLowerCase();
+ cat=g.title;name=null;list();screen(false);$('pic').style.display='none';$('tiles').textContent='';
+ const all=q?groups.flatMap(x=>x.names).filter(n=>(n+' '+pretty(n)).toLowerCase().includes(q)):g.names;
+ const names=all.filter(FILTERS[filter]);
+ $('filters').textContent='';
+ for(const k in FILTERS)$('filters').append(el('button',{className:k===filter?'alt on':'alt',textContent:k+' '+all.filter(FILTERS[k]).length,onclick:()=>{filter=k;show(cat)}}));
+ $('title').textContent=q?'Search':title(cat);$('sub').textContent=names.length+' weapons';
+ for(const n of names){
+  const b=el('button',{className:'tile'+(!weapons[n].enabled?' off':modified(n)?' mod':''),onclick:()=>pick(n)});
+  const img=el('img',{alt:'',loading:'lazy'});fallback(img,n,()=>img.remove());
+  b.append(img,el('span',{textContent:pretty(n)+(weapons[n].enabled?'':' (blocked)')}));$('tiles').append(b);
+ }
+}
+function stats(){
+ const d=draft,pct=v=>Math.round(Math.max(0,Math.min(100,v)));
+ $('stats').textContent='';
+ for(const[t,v,p]of[['Hits to kill',d.bodyHits>=1?d.bodyHits:'Default',d.bodyHits>=1?100/d.bodyHits:40],['Recoil',+(d.recoil+d.sideRecoil).toFixed(2),(d.recoil+d.sideRecoil)*40],['Range',d.maxRange?d.maxRange+' m':'No limit',d.maxRange?d.maxRange/5:100]]){
+  const s=el('div',{className:'stat',textContent:t});s.append(el('b',{textContent:v}),el('i'));s.style.setProperty('--p',pct(p)+'%');$('stats').append(s);
+ }
+}
+function form(){
+ $('form').textContent='';
+ for(const[head,rows]of Object.entries(SPEC)){
+  const s=el('section');s.append(el('h2',{textContent:head}));
+  for(const[k,text,help,min,max,step]of rows){
+   if(k==='lunge'&&catOf(members[0])?.title!=='MELEE')continue;
+   const row=el('div',{className:'row'}),lab=el('label',{textContent:text});
+   const mixed=members.some(w=>JSON.stringify(weapons[w][k])!==JSON.stringify(weapons[members[0]][k]));
+   lab.append(info(INFO[k]),el('small',{textContent:(mixed?'Varies between weapons. ':'')+help}));row.append(lab);
+   const mark=()=>{if(k in DEF)row.className=draft[k]!==DEF[k]?'row changed':'row'};
+   const changed=()=>{armed=0;touched.add(k);mark();stats();status('Unsaved changes',true)};
+   mark();
+   if(k==='attachments'&&members.length===1){
+    const names=draft.attachments.map(compLabel).join(', ');
+    row.append(el('button',{className:'big',textContent:'Add attachments',onclick:openBench}),el('div',{className:'picked',textContent:names||'None added'}));
+   }else if(k==='attachments'){
+    const t=el('textarea',{value:draft[k].join('\n')});
+    t.oninput=()=>{draft[k]=t.value.split(/\s+/).filter(Boolean);changed()};row.append(t);
+   }else if(k==='bodyHits'){
+    const sel=el('select');sel.style.cssText='width:100%;grid-column:1/-1;padding:8px;background:#0b0d10;color:inherit;border:1px solid #333a44;border-radius:6px;font:inherit';
+    sel.append(el('option',{value:-1,textContent:'Default'}));
+    for(let n=1;n<=100;n++)sel.append(el('option',{value:n,textContent:n+' hit'}));
+    sel.value=draft[k];sel.onchange=()=>{draft[k]=+sel.value;draft.damage=1;touched.add('damage');changed()};row.append(sel);
+   }else if(k==='headshot'){
+    const box=el('input',{type:'text',inputMode:'numeric',placeholder:'Default',value:draft[k]>=1?Math.min(100,Math.floor(draft[k])):''});
+    box.style.cssText='width:100%;grid-column:1/-1;box-sizing:border-box;padding:8px 10px;background:#0b0d10;color:inherit;border:1px solid #333a44;border-radius:6px;font:inherit';
+    box.oninput=()=>{box.value=box.value.replace(/\D/g,'');if(+box.value>100)box.value=100;const v=+box.value;draft[k]=v>=1?v:-1;changed()};
+    row.append(box);
+   }else if(min===undefined){
+    const c=el('input',{type:'checkbox',checked:draft[k]});
+    c.onchange=()=>{draft[k]=c.checked;changed()};row.append(c);
+   }else{
+    const num=el('input',{type:'number',min,max,step}),r=el('input',{type:'range',min,max,step}),box=el('div',{className:'step'});
+    const set=(v,from)=>{
+     v=Math.max(min,Math.min(max,+(+v).toFixed(2)));draft[k]=v;
+     if(from!==num)num.value=v;r.value=v;r.style.setProperty('--p',(v-min)/(max-min)*100+'%');
+    };
+    set(draft[k]);
+    r.oninput=()=>{set(r.value);changed()};
+    num.oninput=()=>{if(num.value!==''){set(num.value,num);changed()}};
+    box.append(el('button',{textContent:'−',onclick:()=>{set(draft[k]-step);changed()}}),num,el('button',{textContent:'+',onclick:()=>{set(draft[k]+step);changed()}}));
+    row.append(box,r);
+   }
+   s.append(row);
+  }
+  $('form').append(s);
+ }
+ stats();
+}
+function pick(n){
+ const group=groups.find(g=>g.title===n);members=group?group.names:[n];
+ armed=0;name=n;cat=(group||catOf(n)).title;draft=structuredClone(weapons[members[0]]);touched=new Set();
+ for(const k of ['attachments'])if(!Array.isArray(draft[k]))draft[k]=[];
+ list();screen(true);$('body').scrollTop=0;
+ $('title').textContent=label(n);$('sub').textContent=group?`Editing ${members.length} weapons`:n;
+ $('pic').style.display=group?'none':'';if(!group)fallback($('pic'),n,()=>$('pic').style.display='none');
+ $('save').textContent=group?'Save category':'Save weapon';status('');form();
+}
+for(const[t,values]of Object.entries(PRESETS)){const b=el('button',{className:'alt',textContent:t,onclick:()=>{
+ for(const[k,v]of Object.entries(values)){draft[k]=v;touched.add(k)}
+ if(t==='Default')for(const k of ['attachments']){draft[k]=[];touched.add(k)}
+ form();status(t+' preset loaded. Save to apply.',true);
+}});b.setAttribute('data-tip',TIPS[t]);$('presets').append(b)}
+const action=(text,help,onclick)=>{const b=el('button',{className:'alt',textContent:text,onclick});b.setAttribute('data-tip',help);$('presets').append(b)};
+action('Copy','Remembers these settings so you can paste them onto another weapon or category.',()=>{clip=structuredClone(draft);status('Copied '+label(name))});
+action('Paste','Fills in the settings you copied. Save to apply them.',()=>{
+ if(!clip)return status('Copy a weapon first.',true);
+ for(const k of [...Object.keys(DEF),'attachments']){draft[k]=structuredClone(clip[k]);touched.add(k)}
+ form();status('Settings pasted. Save to apply.',true);
+});
+let opened=new Set();
+function quick(){
+ const box=$('quick'),text=$('xml').value;box.textContent='';
+ const found=[...text.matchAll(/<Name>\s*((?:WEAPON|COMPONENT)_\w+)\s*<\/Name>/g)];
+ found.forEach((m,i)=>{
+  const end=found[i+1]?found[i+1].index:text.length,part=text.slice(m.index,end);
+  const group=el('details',{open:found.length===1||opened.has(m[1])});
+  group.ontoggle=()=>group.open?opened.add(m[1]):opened.delete(m[1]);
+  group.append(el('summary',{textContent:m[1]}));
+  // group 1 is everything before the value, so its length gives the position
+  for(const v of part.matchAll(/(<(\w+)\s+(?:value|ref|type)=")([^"]*)"|(<(\w+)>)([^<>]*[^<>\s][^<>]*)(?=<\/\5>)/g)){
+   const tag=v[2]||v[5],old=v[2]?v[3]:v[6],at=m.index+v.index+(v[1]||v[4]).length;
+   if(tag==='Name'||tag==='InfoBlobName'||v[0].startsWith('<Item'))continue;
+   const input=el('input',{value:old});
+   input.onchange=()=>{
+    const now=$('xml').value;
+    $('xml').value=now.slice(0,at)+input.value.replace(/[<>"&]/g,'')+now.slice(at+old.length);
+    $('mmsg').textContent='Unsaved changes';quick();
+   };
+   const lab=el('label',{textContent:tag});lab.append(input);group.append(lab);
+  }
+  box.append(group);
+ });
+}
+function files(metas){
+ $('files').textContent='';
+ for(const f of Array.isArray(metas)?metas:[])$('files').append(el('button',{className:'alt',textContent:f,onclick:()=>{$('mname').value=f.replace(/\.\w+\.meta$/,'');post('metaOpen',{name:$('mname').value})}}));
+}
+const view=meta=>{$('main').style.display=meta?'none':'';$('meta').style.display=meta?'flex':'none'};
+function close(){$('app').style.display='none';post('close')}
+$('close').onclick=$('mclose').onclick=()=>safe()&&close();
+$('toMeta').onclick=()=>view(true);$('dummy').onclick=()=>{if(safe()){post('dummy');close()}};$('back').onclick=()=>view(false);
+$('find').oninput=()=>{if(!safe())return;view(false);show(cat)};
+$('up').onclick=()=>safe()&&show(cat);$('all').onclick=()=>{$('find').value='';pick(cat)};
+let resetArmed='',resetUntil=0;
+// a reset is saved straight away, so it needs a second click
+$('reset').onclick=()=>{
+ if(resetArmed!==name||Date.now()>resetUntil){
+  resetArmed=name;resetUntil=Date.now()+3000;
+  return status('Click again to reset '+label(name)+' to default.',true);
+ }
+ resetArmed='';touched=new Set();status('Resetting…');
+ post('save',{name,cfg:{...DEF,attachments:[]}});
+};
+$('save').onclick=()=>{status('Saving…');post('save',{name,cfg:Object.fromEntries([...touched].map(k=>[k,draft[k]]))})};
+$('xml').onchange=quick;
+$('mopen').onclick=()=>post('metaOpen',{name:$('mname').value.trim()});
+$('msave').onclick=()=>{$('mmsg').textContent='Saving…';post('metaSave',{name:$('mname').value.trim(),text:$('xml').value})};
+const SLOTS=[['Magazine',/_CLIP/],['Sight',/SCOPE|SIGHT/],['Muzzle',/SUPP|_COMP|MUZZLE/],['Barrel',/BARREL/],['Grip',/GRIP/],['Light',/FLSH|RAIL/],['Finish',/VARMOD|LUXE|CAMO/],['Other',/./]];
+const slotOf=c=>SLOTS.find(s=>s[1].test(c))[0];
+let components=[],bench=null;
+const compLabel=c=>{
+ const found=components.find(x=>x.name===c),part=c.replace('COMPONENT_','').replace((name||'').replace('WEAPON_','')+'_','').replace(/^AT_(PI_|AR_|SR_)?/,'').replace(/_/g,' ').toLowerCase();
+ const nice=part.replace(/^./,x=>x.toUpperCase());
+ return found&&found.label?found.label+(/CLIP|SCOPE|VARMOD/.test(c)?' ('+nice+')':''):nice;
+};
+async function openBench(){
+ const mine=bench={name,list:[...draft.attachments],tint:draft.tint,available:[],slot:null,changed:false};
+ $('app').style.display='none';$('att').style.display='block';$('attname').textContent=label(name);
+ $('attnote').textContent='Loading…';$('slots').textContent=$('options').textContent='';
+ const late=new Promise(done=>setTimeout(done,8000,null));
+ const res=await Promise.race([post('attachOpen',{name,list:mine.list,tint:mine.tint,components}).then(r=>r.json()).catch(()=>null),late])||{ok:false,silent:true};
+ if(bench!==mine)return;
+ mine.available=Array.isArray(res.available)?res.available:[];
+ $('attnote').textContent=res.silent?'No reply from the game. Run refresh, then ensure kv-weapons.':!res.ok?'Could not show this weapon. Check F8.':mine.available.length?'Pick a slot. Drag to turn the weapon.':'This weapon has no attachments.';
+ slots();
+}
+function slots(){
+ $('slots').textContent=$('options').textContent='';
+ for(const[slot]of SLOTS){
+  const choices=bench.available.filter(c=>slotOf(c.name)===slot);
+  if(!choices.length)continue;
+  const used=bench.list.find(c=>slotOf(c)===slot);
+  const b=el('button',{className:'slot'+(bench.slot===slot?' on':''),textContent:slot,onclick:()=>{bench.slot=slot;slots()}});
+  b.append(el('small',{textContent:used?compLabel(used):'None'}));$('slots').append(b);
+  if(bench.slot!==slot)continue;
+  for(const c of [null,...choices.map(x=>x.name)]){
+   $('options').append(el('button',{textContent:c?compLabel(c):'None',className:(c?used===c:!used)?'on':'',onclick:()=>{
+    bench.list=bench.list.filter(x=>slotOf(x)!==slot);if(c)bench.list.push(c);
+    bench.changed=true;post('attachSet',{list:bench.list,tint:bench.tint});slots();
+   }}));
+  }
+ }
+}
+function closeBench(){
+ if(!bench)return;
+ const done=bench;bench=null;post('attachClose');
+ $('att').style.display='none';$('app').style.display='grid';
+ if(!done.changed)return;
+ draft.attachments=done.list;touched.delete('attachments');form();
+ status('Saving…');post('save',{name:done.name,cfg:{attachments:done.list}});
+}
+$('attdone').onclick=closeBench;
+let drag=null,turned=0;
+$('att').onmousedown=e=>{if(!e.target.closest('button'))drag=[e.clientX,e.clientY]};
+addEventListener('mouseup',()=>drag=null);
+addEventListener('mousemove',e=>{
+ if(!drag||!bench||Date.now()-turned<30)return;
+ post('attachTurn',{x:e.clientX-drag[0],y:e.clientY-drag[1]});drag=[e.clientX,e.clientY];turned=Date.now();
+});
+addEventListener('keydown',e=>{
+ if(bench){if(e.key==='Escape')closeBench();e.preventDefault();return}
+ if(e.ctrlKey&&e.key.toLowerCase()==='s'){e.preventDefault();if(name)$('save').onclick()}
+ else if(e.key==='Escape'&&safe()){if(name&&$('main').style.display!=='none')show(cat);else close()}
+});
+addEventListener('message',({data:d})=>{
+ if(d.action==='open'){
+  weapons=d.weapons;groups=d.groups;LABELS=d.labels||{};components=Array.isArray(d.components)?d.components:[];$('app').style.display='grid';files(d.metas);view(false);$('find').value='';
+  if(d.held&&d.held!=='WEAPON_UNARMED'&&weapons[d.held])pick(d.held);else show(cat);
+ }else if(d.action==='meta'){
+  if(d.weapons){weapons=d.weapons;groups=d.groups;LABELS=d.labels||{};files(d.metas);if(name&&(weapons[name]||groups.some(g=>g.title===name)))pick(name);else show(cat)}
+  if(d.name)$('mname').value=d.name;
+  if(d.text){$('xml').value=d.text;quick()}
+  $('mmsg').textContent=d.msg;
+ }else if(d.action==='saved'){
+  if(d.ok){weapons=d.cfg;if(d.name===name){
+    pick(name);
+   }}
+  status(d.ok?'Saved '+label(d.name)+'. '+(d.note||''):'Could not save. Check the server console.',!d.ok);
+ }
+});
+</script>

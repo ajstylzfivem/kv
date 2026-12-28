@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KV Chat</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="emojis"></div>
+
+    <div id="chat">
+        <div id="log"></div>
+
+        <div id="bar">
+            <input id="input" type="text" maxlength="256" autocomplete="off" spellcheck="false">
+            <button id="emojibtn" type="button" title="Emojis">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14.2s1.5 2 4 2 4-2 4-2"/><path d="M9 9.5h.01M15 9.5h.01"/></svg>
+            </button>
+        </div>
+
+        <div id="suggest" class="hidden"></div>
+
+        <div id="picker" class="hidden">
+            <div id="ptabs"></div>
+            <div id="pgrid"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

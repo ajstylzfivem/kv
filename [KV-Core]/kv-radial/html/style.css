@@ -1,0 +1,24 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; user-select: none; }
+.hidden { display: none !important; }
+
+/* no backdrop at all: the menu floats over the game */
+#app { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: transparent; }
+
+#ring { overflow: visible; filter: drop-shadow(0 5px 14px rgba(0, 0, 0, 0.38)); animation: bloom 0.16s cubic-bezier(.2, .9, .3, 1.15); }
+@keyframes bloom { from { opacity: 0; transform: scale(0.82); } to { opacity: 1; transform: none; } }
+
+.seg { fill: rgba(255, 255, 255, 0.86); stroke: rgba(255, 255, 255, 0.95); stroke-width: 1; cursor: pointer; transition: fill 0.12s; }
+.slot.hover .seg { fill: #ffffff; }
+.slot.off .seg { fill: rgba(255, 255, 255, 0.42); }
+.slot.off.hover .seg { fill: rgba(255, 255, 255, 0.9); }
+.slot.off .ico, .slot.off text { opacity: 0.5; }
+.slot .ico { color: #1c2440; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: color 0.12s; pointer-events: none; }
+.slot.hover .ico { color: #6a49ff; }
+.slot text { fill: #1c2440; font-size: 9.5px; font-weight: 700; text-anchor: middle; pointer-events: none; }
+.slot.hover text { fill: #6a49ff; }
+.slot .num { fill: rgba(28, 36, 64, 0.38); font-size: 8px; font-weight: 700; }
+
+.core { fill: rgba(255, 255, 255, 0.9); stroke: #fff; stroke-width: 1; cursor: pointer; }
+#coreText { fill: #1c2440; font-size: 11px; font-weight: 700; text-anchor: middle; pointer-events: none; }
+#coreHint { fill: rgba(28, 36, 64, 0.5); font-size: 6.5px; font-weight: 600; text-anchor: middle; pointer-events: none; }

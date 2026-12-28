@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KV Jewelry</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- worn jewelry: small squares above the health icon -->
+    <div id="hud"></div>
+
+    <div id="bench" class="hidden">
+        <div id="panel">
+            <aside>
+                <div class="brand">
+                    <svg viewBox="0 0 24 24" class="gemlogo"><path d="M6 4h12l4 6-10 11L2 10z"/><path d="M2 10h20M9 4l-2 6 5 11M15 4l2 6-5 11"/></svg>
+                    <div><b id="brandTitle">Jeweller</b><span id="brandSub">Workshop &amp; appraisals</span></div>
+                </div>
+                <nav id="tabs">
+                    <button data-tab="craft" class="tab active"><span>Craft</span></button>
+                    <button data-tab="repair" class="tab"><span>Repair</span></button>
+                    <button data-tab="appraise" class="tab"><span>Appraise</span></button>
+                    <button data-tab="orders" class="tab"><span>Orders</span><i id="badge" class="badge hidden">0</i></button>
+                    <button data-tab="boss" id="bossTab" class="tab hidden"><span>Boss menu</span></button>
+                </nav>
+                <div class="wallet">
+                    <div><span>Cash</span><b id="cash">0</b></div>
+                    <div><span>Bank</span><b id="bank">0</b></div>
+                </div>
+                <button id="closeBtn" class="btn ghost">Close</button>
+            </aside>
+            <main id="main"></main>
+            <div id="toast" class="hidden"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

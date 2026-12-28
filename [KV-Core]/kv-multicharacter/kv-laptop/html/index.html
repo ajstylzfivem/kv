@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--accent:#4f8cff}
+body{font:13px 'Segoe UI',system-ui,sans-serif;color:#eef;overflow:hidden;background:transparent}
+[hidden]{display:none!important}
+#laptop{position:fixed;inset:16vh 20vw;border:12px solid #05060a;border-radius:18px;box-shadow:0 30px 80px #000c;display:flex;flex-direction:column;overflow:hidden;background:var(--wall)}
+#desk{flex:1;min-height:0;position:relative}
+#icons{display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;gap:12px;padding:14px;height:100%}
+select option{background:#141826}
+button,input,textarea,select{font:inherit;color:inherit;background:#ffffff12;border:1px solid #ffffff14;border-radius:8px;padding:7px 12px;outline:0}
+button{cursor:pointer}button:hover{background:#ffffff25}input:focus,textarea:focus{border-color:var(--accent)}
+.icon{background:none;border:0;width:60px;padding:4px 0;font-size:11px;text-shadow:0 1px 4px #000}
+i{display:grid;place-items:center;margin:0 auto 4px;width:40px;height:38px;border-radius:10px;font-style:normal;box-shadow:0 4px 10px #0006}
+svg.ic{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+#win,#menu{position:absolute;background:#141826;border:1px solid #ffffff1c;border-radius:12px;box-shadow:0 16px 50px #000b}
+#win{inset:8px 16px;display:flex;flex-direction:column;overflow:hidden;animation:pop .15s}#win.max{inset:0;border-radius:0}
+@keyframes pop{from{opacity:0;transform:scale(.96)}}
+#menu{left:8px;bottom:8px;width:220px;padding:8px;display:flex;flex-direction:column;gap:4px;z-index:2}
+#bar,#task{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#0b0e17d9}
+#title{flex:1;font-weight:600}
+#body{flex:1;min-height:0;padding:12px;display:flex;gap:12px}
+#clock{margin-left:auto;text-align:right;font-size:12px}
+.side{width:230px;flex:none;display:flex;flex-direction:column;gap:6px;overflow:auto}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.item{text-align:left;width:100%;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.on{border-color:var(--accent);background:#ffffff20}.unread{font-weight:700;border-left:3px solid var(--accent)}
+.primary{background:var(--accent)}small{opacity:.65}
+.card.member{gap:2px;padding:8px 10px}.status{display:inline-block;width:8px;height:8px;border-radius:50%;background:#6b7280;margin-right:6px}.status.live{background:#2ecc71}
+polygon.sel{stroke:#fff!important;stroke-width:calc(3px * var(--inv,1));stroke-dasharray:none!important}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;background:#ffffff0c;border-radius:10px;padding:3px;flex:none}.tabs button{border:0;background:none;padding:6px 2px;font-size:11px}.tabs button.on{background:var(--accent)}
+.foot{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;flex:none}.foot button{padding:7px 4px}
+.head{display:flex;justify-content:space-between;align-items:center}.head button{padding:2px 8px}
+.pct{font-size:30px;font-weight:200;line-height:1}
+.bar{position:relative;height:10px;border-radius:5px;background:#ffffff20}.bar b{display:block;height:100%;border-radius:5px}.bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff;opacity:.7}
+#tip{position:absolute;z-index:1;transform:translate(-50%,calc(-100% - 14px));background:#000d;border:1px solid #ffffff30;border-radius:8px;padding:4px 10px;text-align:center;white-space:nowrap;pointer-events:none}#tip b{font-size:18px}#tip .top{display:flex;align-items:baseline;justify-content:center;gap:6px}#tip .other{display:block;font-size:11px;color:#999;opacity:1}
+.meter{height:5px;border-radius:3px;background:#ffffff20;margin-top:5px}.meter b{display:block;height:100%;border-radius:3px}
+textarea{flex:1;min-height:120px;resize:none}
+#map{position:relative;overflow:hidden;flex:1;min-height:0;background:#0d1b2e;border-radius:10px;cursor:grab;user-select:none;touch-action:none}#map.calib{cursor:crosshair;outline:3px solid #f5b400;outline-offset:-3px}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;background:url(map.webp) 0 0/100% 100%}
+#world svg{width:100%;height:100%}polygon{stroke-width:calc(2px * var(--inv,1));vector-effect:non-scaling-stroke}
+#info{position:absolute;left:8px;bottom:8px;background:#000c;padding:6px 10px;border-radius:8px;pointer-events:none}
+.calc{display:grid;grid-template-columns:repeat(4,70px);grid-auto-rows:48px;gap:8px;margin:auto;font-size:18px}.calc input{grid-column:span 4;text-align:right;font-size:24px}
+/* polish */
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#ffffff25;border-radius:8px}
+button{transition:.15s}button:active{transform:scale(.95)}
+i{background-image:linear-gradient(160deg,#ffffff55,#ffffff00 60%);border:1px solid #ffffff30}
+.icon{border-radius:10px}.icon:hover{background:#ffffff18}
+#widget{position:absolute;right:28px;top:22px;text-align:right;text-shadow:0 2px 12px #0009;pointer-events:none}
+#widget b{display:block;font-size:38px;font-weight:200;line-height:1.1}
+#task{margin:0 10px 8px;border-radius:14px;border:1px solid #ffffff1c;background:#0b0e17bf;backdrop-filter:blur(14px)}
+#open{display:flex;gap:6px}#open button{padding:3px 6px;background:none;border:0;border-bottom:2px solid transparent;border-radius:6px}
+#open button.on{border-bottom-color:var(--accent);background:#ffffff18}#open i{width:28px;height:26px;margin:0}#open svg.ic{width:16px;height:16px}
+#menu{left:10px;width:280px;padding:14px;gap:10px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#bar{padding:8px 12px;background:linear-gradient(#ffffff14,#ffffff05)}#bar button{width:28px;height:24px;padding:0;border-radius:50px}#x:hover{background:#e5484d}
+.denied{position:relative;align-items:center;justify-content:center;text-align:center;border-radius:10px;border:1px solid #1fff7a40;background:radial-gradient(circle at 50% 35%,#0d2a1a,#030805 70%);color:#39ff88;font-family:Consolas,'Courier New',monospace}
+.denied::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(#0000 0 2px,#0006 2px 4px)}
+.denied>*{flex:none}
+.skull svg{width:96px;height:90px;fill:#39ff88;filter:drop-shadow(0 0 10px #39ff8899)}.skull{animation:glitch 3s infinite}
+.denied p{color:#d7ffe6;font-size:18px;margin-top:18px}
+@keyframes glitch{0%,92%,100%{transform:none}93%{transform:translate(-4px,1px) skewX(8deg)}95%{transform:translate(4px,-1px) skewX(-8deg)}97%{transform:translate(-2px,0)}}
+#gtabs{display:flex;gap:2px;background:#ffffff0c;border-radius:50px;padding:2px;margin-right:8px}#gtabs button{width:auto;height:22px;padding:0 14px;border:0;background:none}#gtabs button.on{background:var(--accent)}
+.side{padding-right:10px;border-right:1px solid #ffffff12}
+.card{background:#ffffff0c;border:1px solid #ffffff12;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;flex:none}
+.card.row{flex-direction:row}
+.avatar{float:left;width:30px;height:30px;border-radius:50%;background:var(--accent);display:grid;place-items:center;margin-right:8px;font-weight:700}
+.calc button{border-radius:50px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:none}.stat{background:#ffffff0c;border-radius:10px;padding:6px;text-align:center}.stat b{display:block;font-size:20px;color:var(--accent)}
+.list{flex:1;min-height:60px;overflow:auto;display:flex;flex-direction:column;gap:6px}.side .row{gap:4px}.side .row button{padding:5px 8px}
+.hq{flex:1;min-width:0;display:grid;grid-template-columns:270px minmax(0,1fr) 270px;grid-template-rows:auto minmax(0,1fr);gap:12px}
+.hq-top{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.hq-top .stat{text-align:left;padding:10px 14px;border:1px solid #ffffff12;border-radius:12px}
+.hq-top .stat.warn{border-color:#e5484d;background:#e5484d22;cursor:pointer}.hq-top .stat.warn b{color:#ff8589}
+.hq-col{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto}
+.hq .member{flex-direction:row;align-items:center;gap:10px}.hq .member .who{flex:1;min-width:0;display:flex;flex-direction:column}
+.hq .face2{position:relative;width:36px;height:36px;flex:none;border-radius:50%;background:#ffffff14;display:grid;place-items:center;font-weight:700}.hq .face2 .status{position:absolute;right:0;bottom:0;margin:0;border:2px solid #171b2a;width:11px;height:11px}
+.hq .head{display:flex;justify-content:space-between;align-items:center}.hq .danger{color:#ff8589}
+.hq .feed{flex:1;min-height:140px}.hq .feed .list{gap:0}.hq .entry{padding:7px 0;border-top:1px solid #ffffff10}.hq .entry small{display:block}
+.card.pinned{gap:4px;max-height:160px;overflow:auto}.pinned span{white-space:pre-wrap;overflow-wrap:anywhere}
+.admin{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;align-content:start;align-items:start}
+</style>
+<div id="vpn" hidden style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:300px;padding:18px;border-radius:14px;background:#141826;border:1px solid #1f9d55;display:flex;flex-direction:column;gap:10px">
+  <b>Gang VPN</b><input id="alias" autocomplete="off" spellcheck="false" maxlength="24" placeholder="Type your name">
+  <div class="row"><button id="connect" style="background:#1f9d55">Connect</button><button id="cancel">Cancel</button></div>
+</div>
+<div id="laptop" hidden>
+  <div id="desk"><div id="widget"><b></b><span></span></div><div id="icons"></div><div id="menu" hidden></div>
+    <div id="win" hidden><div id="bar"><span id="title"></span><span id="gtabs" hidden></span><button id="max">▢</button><button id="x">✕</button></div><div id="body"></div></div>
+  </div>
+  <div id="task"><button id="start">⊞</button><span id="open"></span><span id="clock"></span><button id="power">⏻</button></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const btn = (text, onclick, className = '') => el('button', { textContent: text, onclick, className });
+const post = (name, body = {}) => fetch(`https://${GetParentResourceName()}/${name}`, { method: 'POST', body: JSON.stringify(body) });
+const load = (key, def) => { try { return JSON.parse(localStorage.getItem('kv-' + (window.disk || '') + key)) ?? def; } catch { return def; } };
+const save = (key, v) => { try { localStorage.setItem('kv-' + (window.disk || '') + key, JSON.stringify(v)); } catch {} };
+const accents = ['#4f8cff', '#1f9d55', '#a259ff', '#e5484d', '#e38b16'];
+const walls = { Aurora: 'radial-gradient(at 20% 20%,#1fa89a88,transparent 55%),radial-gradient(at 80% 70%,#7b4dff99,transparent 55%),#0c1022', Sunset: 'linear-gradient(135deg,#1d2b53,#7e2553)', Ocean: 'linear-gradient(135deg,#0f2027,#2c5364)', Forest: 'linear-gradient(135deg,#0b2e1d,#3d7a4a)', Black: '#08090c' };
+let dragging = false;
+// what is visible on screen: only redraw when this changes, so the map doesn't flicker
+const signature = d => JSON.stringify([d.notice, d.gang, d.vpn, d.admin, d.bounds && [d.bounds.minX, d.bounds.maxX, d.bounds.minY, d.bounds.maxY], d.calibration && [d.calibration.calibrated, d.calibration.points], d.timer, JSON.stringify(d.manage), JSON.stringify(d.colors), d.decay && d.decay.hours, d.pos && [Math.round(d.pos.x / 10), Math.round(d.pos.y / 10)],
+  Object.values(d.hexes || {}).map(h => [h.q, h.r, h.gang, h.percent, h.due, Math.floor((h.left || 0) / 60)].join()).sort(),
+  Object.values(d.mail || {}).map(m => m.id),
+  d.hq && [d.hq.boss, d.hq.level, d.hq.balance, d.hq.notice, Object.values(d.hq.log || {}).map(l => l.at + l.text)],
+  Object.values(d.members || {}).map(m => [m.id, m.name, m.rank, m.online].join())]);
+const freshView = () => ({ k: 0, x: 0, y: 0, tab: 0, sel: null, calib: false, place: false, test: { percent: 100 } }); // k 0 = not placed yet
+let view = freshView();
+let data = {}, app, prefs = load('prefs', { wall: 'Aurora', bright: 100, h24: true });
+
+const mails = () => Object.values(data.mail || {});
+const address = () => `${data.id}@ls.mail`;
+
+function applyPrefs() {
+  $('laptop').style.setProperty('--wall', walls[prefs.wall]);
+  $('laptop').style.filter = `brightness(${prefs.bright}%)`;
+  document.documentElement.style.setProperty('--accent', prefs.accent || accents[0]);
+  save('prefs', prefs); tick();
+}
+function tick() {
+  const d = new Date(), hour = d.getHours();
+  $('widget').firstChild.textContent = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: !prefs.h24 });
+  $('widget').lastChild.textContent = `Good ${hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'} · ${d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}`;
+  $('clock').innerText = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: !prefs.h24 }) + '\n' + d.toLocaleDateString('en-GB');
+}
+setInterval(tick, 10000);
+
+const svgIcon = d => `<svg class="ic" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+const apps = {
+  gang: { name: 'Gang app', colour: '#1f9d55', icon: 'M12 3l8 4.500v9L12 21l-8-4.500v-9z', draw: body => ({ hq: hqApp, admin: adminPage, map: gangApp })[section()](body) },
+  mail: { name: 'Mail', colour: '#2f7df6', icon: 'M3 6h18v12H3zM3 7l9 7 9-7', draw: inbox, about: 'Send and receive emails' },
+  notes: { name: 'Notes', colour: '#e3a316', icon: 'M6 3h12v18H6zM9 8h6M9 12h6M9 16h3', draw: notes, about: 'Keep notes on your laptop' },
+  calc: { name: 'Calculator', colour: '#6b7280', icon: 'M5 3h14v18H5zM8 7h8M8 12h1M12 12h1M16 12h0M8 16h1M12 16h1M16 16h0', draw: calculator, about: 'Sums with history' },
+  store: { name: 'App Store', colour: '#0ea5b7', icon: 'M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2', draw: store },
+  settings: { name: 'Settings', colour: '#4b5572', icon: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4', draw: settings },
+};
+const tile = a => el('i', { innerHTML: svgIcon(a.icon), style: `background:${a.colour}` });
+// apps with an "about" line are downloads; everything else comes preinstalled
+const installed = () => load('apps-' + data.id, []);
+const visible = () => Object.entries(apps).filter(([id, a]) => id === 'gang' || a.vpn ? !!data.vpn : !a.about || installed().includes(id));
+const downloading = new Map(); // app id -> when its download started
+const downloadMs = 3000;
+
+const shopInfo = {
+  mail: ['Communication', 'Send and receive emails from your own @ls.mail address.'],
+  notes: ['Productivity', 'Write things down and keep them on your laptop.'],
+  calc: ['Utilities', 'Work out sums and look back over your history.'],
+  games: ['Games', 'Four Los Santos arcade games in one app, with your best scores saved.'],
+};
+const shop = { tab: 'discover', page: null, q: '' };
+
+function store(body) {
+  const redraw = () => { if (app === 'store') open('store'); };
+  const change = ids => { save('apps-' + data.id, ids); desktop(); redraw(); };
+  const items = Object.entries(apps).filter(([, a]) => a.about);
+  const info = id => shopInfo[id] || ['Apps', apps[id].about];
+  const has = id => installed().includes(id);
+  // a ring that fills clockwise; the negative delay keeps its place if the store is reopened
+  const ring = id => el('div', { className: 'ring', role: 'progressbar', ariaLabel: `Downloading ${apps[id].name}`,
+    style: `animation-duration:${downloadMs}ms;animation-delay:-${Date.now() - downloading.get(id)}ms` });
+  const action = id => {
+    if (has(id)) return btn('Open', e => { e.stopPropagation(); open(id); }, 'pill');
+    if (downloading.has(id)) return ring(id);
+    const get = btn('Get', e => {
+      e.stopPropagation(); downloading.set(id, Date.now()); get.replaceWith(ring(id));
+      setTimeout(() => { downloading.delete(id); change([...new Set([...installed(), id])]); }, downloadMs);
+    }, 'pill get');
+    return get;
+  };
+  const show = id => { shop.page = id; redraw(); };
+  const mark = (node, id) => { node.dataset.app = id; return node; }; // lets the right-click menu know which app this is
+  const icon = (id, size) => { const t = tile(apps[id]); t.classList.add(size); return t; };
+  const row = ([id, a]) => mark(el('div', { className: 'as-row', onclick: () => show(id) }, icon(id, 'as-md'),
+    el('div', { className: 'as-text' }, btn(a.name, null, 'as-name'), el('small', { textContent: a.about })), action(id)), id);
+
+  const main = el('div', { className: 'as-main' });
+  const listing = () => {
+    if (shop.page && apps[shop.page]) {
+      const id = shop.page, a = apps[id], [category, text] = info(id);
+      main.replaceChildren(btn('‹ Back', () => show(null), 'quiet as-back'),
+        mark(el('div', { className: 'as-title' }, icon(id, 'as-lg'), el('div', { className: 'as-text' }, el('h2', { textContent: a.name }), el('small', { textContent: category })), action(id)), id),
+        el('p', { textContent: text }),
+        el('div', { className: 'as-facts' }, ...[['Category', category], ['Price', 'Free'], ['Status', has(id) ? 'Installed' : 'Not installed']].map(([k, v]) => el('div', {}, el('small', { textContent: k }), el('b', { textContent: v })))),
+        has(id) ? btn('Uninstall', () => change(installed().filter(x => x !== id)), 'quiet as-back') : '');
+      return;
+    }
+    const q = shop.q.trim().toLowerCase();
+    const list = items.filter(([id, a]) => (shop.tab === 'discover' || has(id)) && `${a.name} ${a.about} ${info(id)[0]}`.toLowerCase().includes(q));
+    const top = shop.tab === 'discover' && !q && apps.games;
+    main.replaceChildren(
+      top ? mark(el('div', { className: 'as-hero', onclick: () => show('games'), style: `--app:${apps.games.colour}` },
+        el('div', { className: 'as-text' }, el('small', { textContent: 'Featured' }), el('h1', { textContent: 'Play in Los Santos' }), el('span', { textContent: apps.games.about }), action('games')), icon('games', 'as-xl')), 'games') : '',
+      el('h2', { textContent: q ? 'Search results' : shop.tab === 'discover' ? 'All apps' : 'Your apps' }),
+      list.length ? el('div', { className: 'as-list' }, ...list.map(row)) : el('small', { textContent: q ? 'No apps match your search.' : 'Nothing installed yet. Find apps in Discover.' }));
+  };
+  const nav = (key, label) => btn(label, () => { Object.assign(shop, { tab: key, page: null, q: '' }); redraw(); }, shop.tab === key ? 'on' : '');
+  const search = el('input', { placeholder: 'Search apps', value: shop.q, oninput: () => { shop.q = search.value; shop.page = null; listing(); } });
+  listing();
+  body.append(el('div', { className: 'as' }, el('nav', {}, search, nav('discover', 'Discover'), nav('installed', `Installed (${items.filter(([id]) => has(id)).length})`)), main));
+}
+
+function open(id) {
+  if ((id === 'gang' || apps[id]?.vpn) && !data.vpn) id = null; // no VPN on you, no gang app or heist
+  app = id;
+  $('menu').hidden = true;
+  $('win').hidden = !id;
+  $('body').replaceChildren();
+  taskbar();
+  switcher();
+  if (!id) return;
+  $('title').textContent = id !== 'gang' ? apps[id].name : data.gang && data.vpn ? `${data.label} territory · ${data.vpn}` : data.gang ? `${data.label} territory` : apps[id].name;
+  apps[id].draw($('body'));
+}
+
+// the gang app's views: the territory map, the gang HQ and the admin page
+const section = () => view.section === 'hq' && data.hq ? 'hq' : view.section === 'admin' && data.admin ? 'admin' : 'map';
+function switcher() {
+  const show = app === 'gang' && !!(data.hq || data.admin);
+  $('gtabs').hidden = !show;
+  const views = [['map', 'Territory'], data.hq && ['hq', 'HQ'], data.admin && ['admin', 'Admin']].filter(Boolean);
+  $('gtabs').replaceChildren(...(show ? views.map(([key, label]) =>
+    btn(label, () => { view.section = key; view.calib = view.place = false; open('gang'); }, section() === key ? 'on' : '')) : []));
+}
+
+function taskbar() {
+  $('open').replaceChildren(...visible().map(([id, a]) => {
+    const b = btn('', () => open(app === id ? null : id), app === id ? 'on' : '');
+    b.title = a.name; b.append(tile(a)); return b;
+  }));
+}
+
+function desktop() {
+  taskbar();
+  const unread = mails().filter(m => !m.seen).length;
+  $('icons').replaceChildren(...visible().map(([id, a]) =>
+    el('button', { className: 'icon', onclick: () => open(id) }, tile(a), id === 'mail' && unread ? `Mail (${unread})` : a.name)));
+  $('menu').replaceChildren(el('small', { textContent: address() }),
+    el('div', { className: 'grid' }, ...visible().map(([id, a]) => el('button', { className: 'icon', onclick: () => open(id) }, tile(a), a.name))),
+    btn('⏻ Shut down', () => close()));
+}
+
+function inbox(body) {
+  const list = el('div', { className: 'side' }), view = el('div', { className: 'main' }, el('small', { textContent: 'Select an email, or write a new one.' }));
+  const rows = el('div', { className: 'side' });
+  const compose = (to = '', subject = '') => {
+    const t = el('input', { value: to, placeholder: 'To (name@ls.mail)' }), s = el('input', { value: subject, placeholder: 'Subject', maxLength: 80 });
+    const m = el('textarea', { placeholder: 'Write your message…', maxLength: 1000 });
+    view.replaceChildren(t, s, m, btn('Send', () => { if (t.value && m.value) { post('mailSend', { to: t.value, subject: s.value, body: m.value }); view.replaceChildren('Sending…'); } }, 'primary'));
+  };
+  const read = x => {
+    if (!x.seen) { x.seen = 1; post('mailRead', { id: x.id }); desktop(); }
+    const text = el('div', { textContent: x.body, style: 'white-space:pre-wrap;line-height:1.6' });
+    view.replaceChildren(el('h2', { textContent: x.subject }), el('small', { textContent: 'From ' + x.sender }), text,
+      el('div', { className: 'row' }, btn('Reply', () => compose(x.sender, 'Re: ' + x.subject), 'primary'), btn('Delete', () => post('mailDelete', { id: x.id }))));
+  };
+  const fill = q => rows.replaceChildren(...mails().filter(x => `${x.sender} ${x.subject} ${x.body}`.toLowerCase().includes(q.toLowerCase())).map(x => {
+    const b = btn('', () => { b.classList.remove('unread'); read(x); }, x.seen ? 'item' : 'item unread');
+    b.append(el('span', { className: 'avatar', textContent: (x.sender[0] || '?').toUpperCase() }), el('div', { textContent: x.subject }), el('small', { textContent: x.sender }));
+    return b;
+  }));
+  list.append(btn('+ New email', () => compose(), 'primary'), el('input', { placeholder: 'Search mail', oninput: e => fill(e.target.value) }), rows);
+  rows.style.width = 'auto'; fill(''); body.append(list, view);
+}
+
+function notes(body) {
+  const key = 'notebook-' + data.id;
+  let all = load(key, [load('notes-' + data.id, '')]), cur = 0;
+  const list = el('div', { className: 'side' }), pad = el('textarea', { placeholder: 'Start typing, it saves automatically' }), count = el('small');
+  const title = n => n.split('\n')[0].slice(0, 28) || 'Empty note';
+  const show = () => {
+    list.replaceChildren(btn('+ New note', () => { all.unshift(''); cur = 0; show(); pad.focus(); }, 'primary'),
+      ...all.map((n, i) => btn(title(n), () => { cur = i; show(); }, i === cur ? 'item on' : 'item')));
+    pad.value = all[cur]; count.textContent = `${pad.value.length} characters`;
+  };
+  pad.oninput = () => { all[cur] = pad.value; save(key, all); count.textContent = `${pad.value.length} characters`; list.children[cur + 1].textContent = title(pad.value); };
+  const del = btn('Delete note', () => { all.splice(cur, 1); if (!all.length) all = ['']; cur = 0; save(key, all); show(); });
+  body.append(list, el('div', { className: 'main' }, pad, el('div', { className: 'row' }, del, count)));
+  show();
+}
+
+let press;
+function calculator(body) {
+  const out = el('input', { readOnly: true, placeholder: '0' }), grid = el('div', { className: 'calc' }, out);
+  const history = el('div', { className: 'side' }, el('small', { textContent: 'History' }));
+  press = key => {
+    if (key === 'C') out.value = '';
+    else if (key === '⌫') out.value = out.value.slice(0, -1);
+    else if (key !== '=') out.value += key;
+    else if (/^[\d.+\-*/]+$/.test(out.value)) try {
+      const sum = out.value;
+      out.value = +Function('return ' + sum.replace(/([+-])(?=[+-])/g, '$1 '))().toFixed(8);
+      history.append(btn(`${sum} = ${out.value}`, () => out.value = sum, 'item'));
+    } catch { out.value = ''; }
+  };
+  for (const key of ['C', '⌫', '.', '/', '7', '8', '9', '*', '4', '5', '6', '-', '1', '2', '3', '+', '0', '='])
+    grid.append(btn(key, () => press(key), key === '=' ? 'primary' : ''));
+  grid.lastChild.style.gridColumn = 'span 3';
+  body.append(el('div', { className: 'main' }, grid), history);
+}
+
+function settings(body) {
+  const set = (k, v) => { prefs[k] = v; applyPrefs(); };
+  const card = (title, ...kids) => el('div', { className: 'card' }, el('b', { textContent: title }), ...kids);
+  body.append(el('div', { className: 'main' },
+    card('Wallpaper', el('div', { className: 'row' }, ...Object.keys(walls).map(w => el('button', { textContent: w, style: `background:${walls[w]};width:120px;height:70px`, onclick: () => set('wall', w) })))),
+    card('Accent colour', el('div', { className: 'row' }, ...accents.map(c => el('button', { style: `background:${c};width:34px;height:34px`, onclick: () => set('accent', c) })))),
+    card('Brightness', el('input', { type: 'range', min: 40, max: 100, value: prefs.bright, oninput: e => set('bright', +e.target.value) })),
+    card('Clock', el('div', { className: 'row' }, btn('24 hour', () => set('h24', true)), btn('12 hour', () => set('h24', false)))),
+    card('About', el('small', { textContent: `Your email: ${address()}` }))));
+}
+
+// shown to anyone who isn't in a gang
+function deniedPage() {
+  const skull = 'M50 6C27 6 12 22 12 43c0 12 5 20 13 25v13c0 4 3 7 7 7h4V76h6v12h16V76h6v12h4c4 0 7-3 7-7V68c8-5 13-13 13-25C88 22 73 6 50 6ZM33 40a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm34 0a10 10 0 1 1 0 20 10 10 0 0 1 0-20ZM50 58l7 12H43Z';
+  return el('div', { className: 'main denied' },
+    el('div', { className: 'skull', innerHTML: `<svg viewBox="0 0 100 94"><path fill-rule="evenodd" d="${skull}"/></svg>` }),
+    el('p', { textContent: 'You are not authorised to access this page.' }));
+}
+
+function gangApp(body) {
+  if (!data.gang) return body.append(deniedPage());
+  const panel = el('div', { className: 'side' });
+  const b = data.bounds, s = data.size;
+  const map = el('div', { id: 'map' }), world = el('div', { id: 'world' }), info = el('div', { id: 'info' });
+  const make = tag => document.createElementNS('http://www.w3.org/2000/svg', tag);
+  const svg = make('svg');
+  svg.setAttribute('viewBox', `${b.minX} ${-b.maxY} ${b.maxX - b.minX} ${b.maxY - b.minY}`);
+  svg.setAttribute('preserveAspectRatio', 'none');
+  const colour = g => data.colors[g] || `hsl(${[...g].reduce((a, c) => a + c.charCodeAt(0) * 47, 0) % 360},80%,55%)`;
+  const hexes = Object.values(data.hexes || {});
+  const corners = (cx, cy, size) => [0, 1, 2, 3, 4, 5].map(i => { const a = Math.PI / 180 * (60 * i - 30); return `${cx + size * Math.cos(a)},${cy + size * Math.sin(a)}`; }).join(' ');
+  // the hex covering a world position (nearest centre if they overlap), same test as the server
+  const hexAt = (wx, wy) => hexes.filter(h => { const dx = Math.abs(wx - h.q), dy = Math.abs(wy - h.r); return dx <= s * Math.sqrt(3) / 2 && dy <= s - dx / Math.sqrt(3); })
+    .sort((a, z) => Math.hypot(wx - a.q, wy - a.r) - Math.hypot(wx - z.q, wy - z.r))[0];
+  const polys = [];
+  svg.append(...hexes.filter((h, i) => hexes.findIndex(o => o.q === h.q && o.r === h.r) === i).map(h => { // one shape per hex: the top gang
+    const here = hexes.filter(o => o.q === h.q && o.r === h.r); // strongest first
+    const due = h.due || here.some(o => o.due && o.gang === data.gang); // dashed if you owe upkeep here
+    const cx = h.q, cy = -h.r, c = colour(h.gang), p = make('polygon');
+    p.setAttribute('points', corners(cx, cy, s));
+    p.style.cssText = `fill:${c};stroke:${due ? '#fff' : c};stroke-dasharray:${due ? '4 3' : 'none'};fill-opacity:${.12 + .55 * h.percent / 100}`;
+    polys.push([h, p]);
+    return p;
+  }));
+  info.textContent = `${hexes.filter(h => h.gang === data.gang && h.owned).length} hexes owned · ${data.due} need upkeep`;
+  world.append(svg); map.append(world, info); body.append(panel, el('div', { className: 'main' }, map));
+  // same sizing as the MDT: the map always covers the whole panel
+  const ratio = (b.maxX - b.minX) / (b.maxY - b.minY);
+  const w = Math.min(map.clientWidth, map.clientHeight * ratio), ht = w / ratio;
+  world.style.width = w + 'px'; world.style.height = ht + 'px';
+  const kmin = Math.max(map.clientWidth / w, map.clientHeight / ht);
+  const kstart = Math.min(12, kmin * 3); // how zoomed in the map opens
+  let { k, x, y } = view;
+  const apply = () => {
+    k = Math.max(kmin, Math.min(12, k));
+    x = Math.min(0, Math.max(map.clientWidth - w * k, x));
+    y = Math.min(0, Math.max(map.clientHeight - ht * k, y));
+    world.style.setProperty('--inv', 1 / k); world.style.transform = `translate(${x}px,${y}px) scale(${k})`;
+    Object.assign(view, { k, x, y });
+  };
+  map.onwheel = e => {
+    e.preventDefault();
+    const mx = map.clientWidth / 2, my = map.clientHeight / 2;
+    const nk = Math.max(kmin, Math.min(12, k * (e.deltaY < 0 ? 1.2 : 1 / 1.2)));
+    x = mx - (mx - x) * nk / k; y = my - (my - y) * nk / k; k = nk; apply();
+  };
+  let moved = false;
+  map.onpointerdown = e => { dragging = true; moved = false; map.setPointerCapture(e.pointerId); const sx = e.clientX - x, sy = e.clientY - y; map.onpointermove = m => { const nx = m.clientX - sx, ny = m.clientY - sy; if (Math.abs(nx - x) + Math.abs(ny - y) > 2) moved = true; x = nx; y = ny; apply(); }; };
+  map.onpointerup = map.onlostpointercapture = () => { dragging = false; map.onpointermove = null; };
+  const mine = hexes.filter(h => h.gang === data.gang).sort((a, z) => z.due - a.due || z.percent - a.percent);
+  const time = sec => sec >= 3600 ? `${Math.floor(sec / 3600)}h ${Math.floor(sec % 3600 / 60)}m` : `${Math.max(1, Math.ceil(sec / 60))}m`;
+  const focus = h => {
+    const cx = h.q, cy = -h.r;
+    k = Math.max(k || 0, kstart);
+    x = map.clientWidth / 2 - k * w * (cx - b.minX) / (b.maxX - b.minX);
+    y = map.clientHeight / 2 - k * ht * (cy + b.maxY) / (b.maxY - b.minY);
+    apply();
+  };
+  const stat = (label, value) => el('div', { className: 'stat' }, el('b', { textContent: value }), el('small', { textContent: label }));
+  const list = el('div', { className: 'list' });
+  const members = () => {
+    const all = Object.values(data.members || {});
+    list.replaceChildren(el('small', { textContent: `${all.length} member${all.length === 1 ? '' : 's'} · ${all.filter(m => m.online).length} online` }),
+      ...all.map(m => el('div', { className: m.id === data.id ? 'card member on' : 'card member' },
+        el('div', {}, el('span', { className: m.online ? 'status live' : 'status', title: m.online ? 'Online' : 'Offline' }), el('b', { textContent: m.id === data.id ? `${m.name} (you)` : m.name })),
+        el('small', { textContent: `${m.boss ? '★ ' : ''}${m.rank} · ${m.online ? 'online' : 'offline'}` }))));
+  };
+  const tabs = el('div', { className: 'tabs' });
+  const pages = [];
+  const tab = (name, show) => { const t = btn(name, () => { view.tab = [...tabs.children].indexOf(t); view.sel = null; if (name !== 'Admin') { view.calib = view.place = false; map.classList.remove('calib'); } render(); }); pages.push(show); return t; };
+  const confirmBtn = (text, run) => { const c = btn(text, () => { if (c.textContent !== text) return run(); c.textContent = 'Click again to confirm'; setTimeout(() => c.textContent = text, 3000); }); return c; };
+  const selected = () => view.sel ? hexes.filter(h => h.q === view.sel.q && h.r === view.sel.r) : [];
+  // progress for the clicked hex (every gang selling in it)
+  const detail = () => {
+    const need = Math.ceil(data.full * data.at / 100);
+    return [
+      el('div', { className: 'head' }, el('b', { textContent: selected().length > 1 ? 'Contested hex' : 'Hex progress' }), btn('✕', () => { view.sel = null; render(); })),
+      ...selected().map(h => {
+        const more = Math.max(0, need - h.points);
+        const status = h.due ? `Upkeep due · pay within ${time(h.left)}` : h.owned ? `Owned · paid for ${time(h.left)}` : `${more} more sale${more === 1 ? '' : 's'} to own`;
+        const card = el('div', { className: 'card' },
+          el('div', { className: 'head' }, el('b', { textContent: h.gang, style: `color:${colour(h.gang)}` }), el('span', { className: 'pct', textContent: `${h.percent}%` })),
+          el('div', { className: 'bar' }, el('b', { style: `width:${h.percent}%;background:${h.due ? '#e5484d' : colour(h.gang)}` }), el('u', { style: `left:${data.at}%`, title: `Owned at ${data.at}%` })),
+          el('small', { textContent: `${Math.min(h.points, data.full)} of ${data.full} sales · owned at ${data.at}%` }),
+          el('span', { textContent: status, style: h.due ? 'color:#ff8a8e' : '' }));
+        if (h.due && h.gang === data.gang && data.vpn) {
+          card.append(btn(`Pay upkeep $${data.cost} (${data.payWith})`, () => post('pay', { q: h.q, r: h.r }), 'primary'));
+          if (data.hq) card.append(btn(`Pay from gang bank ($${data.cost})`, () => post('payBank', { q: h.q, r: h.r })));
+        }
+        if (data.admin) { // edit tools
+          const set = percent => post('adminHex', { q: h.q, r: h.r, gang: h.gang, percent });
+          const input = el('input', { type: 'number', min: 0, max: 100, value: h.percent, style: 'width:60px' });
+          card.append(el('div', { className: 'row' }, input, btn('Set %', () => set(+input.value)), confirmBtn('Remove', () => set(0))));
+        }
+        return card;
+      }),
+      // test: fake a sale by another gang on this hex (admins only)
+      ...(data.admin && selected().length
+        ? [el('div', { className: 'card' }, el('b', { textContent: 'Test: other gang sells here' }),
+          ...Object.values(data.gangs || {}).filter(g => g !== selected()[0].gang).map(g => btn(`${g} sale`, () => post('adminSale', { q: view.sel.q, r: view.sel.r, gang: g }))))]
+        : [])];
+  };
+  const render = () => {
+    const i = pages[view.tab] ? view.tab : 0;
+    [...tabs.children].forEach((c, n) => c.classList.toggle('on', n === i));
+    polys.forEach(([h, p]) => p.classList.toggle('sel', !!view.sel && h.q === view.sel.q && h.r === view.sel.r));
+    pages[i]?.();
+    if (selected().length) pages[i] === members ? list.prepend(...detail()) : list.replaceChildren(...detail());
+    tabs.hidden = pages.length < 2; // nothing to switch between
+  };
+  // hover a hex to see its percentage
+  const tip = el('div', { id: 'tip', hidden: true });
+  map.append(tip);
+  const hover = () => {
+    const m = view.mouse;
+    let found = [];
+    if (m && !dragging) {
+      const r = world.getBoundingClientRect();
+      const wx = b.minX + (m.x - r.left) / r.width * (b.maxX - b.minX), wy = b.maxY - (m.y - r.top) / r.height * (b.maxY - b.minY);
+      const hit = hexAt(wx, wy);
+      if (hit) found = hexes.filter(h => h.q === hit.q && h.r === hit.r);
+    }
+    tip.hidden = !found.length;
+    if (!found.length) return;
+    const box = map.getBoundingClientRect();
+    tip.style.left = (m.x - box.left) + 'px'; tip.style.top = (m.y - box.top) + 'px';
+    const [top, ...others] = found; // strongest first
+    tip.replaceChildren(
+      el('div', { className: 'top' }, el('b', { textContent: `${top.percent}%`, style: `color:${colour(top.gang)}` }), el('small', { textContent: top.gang })),
+      ...others.map(h => el('small', { className: 'other', textContent: `${h.gang} ${h.percent}%` })));
+  };
+  map.addEventListener('pointermove', e => { view.mouse = { x: e.clientX, y: e.clientY }; hover(); });
+  map.addEventListener('pointerleave', () => { view.mouse = null; hover(); });
+  map.addEventListener('pointerup', () => { dragging = false; hover(); });
+  map.addEventListener('wheel', hover);
+  map.classList.toggle('calib', !!(data.admin && (view.calib || view.place)));
+  map.onclick = e => {
+    if (moved) return;
+    const r = world.getBoundingClientRect();
+    const fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+    if (view.calib) {
+      view.calib = false; map.classList.remove('calib');
+      post('adminCalibrate', { fx, fy });
+      view.section = 'admin';
+      return open('gang');
+    }
+    // which hex was clicked (same maths as the server)
+    const wx = b.minX + fx * (b.maxX - b.minX), wy = b.maxY - fy * (b.maxY - b.minY);
+    if (view.place) return post('adminSpawn', { gang: view.test.gang, percent: view.test.percent, x: wx, y: wy });
+    const hit = hexAt(wx, wy);
+    view.sel = hit ? { q: hit.q, r: hit.r } : null; render();
+  };
+  if (data.gang && data.vpn) tabs.append(tab('Members', members));
+  if (!pages.length) tabs.append(tab('Map', () => list.replaceChildren(el('small', { textContent: 'Hover over a hex to see its %. Click it for progress.' }))));
+  if (data.gang && data.vpn) panel.append(el('div', { className: 'stats' }, stat('Owned', mine.filter(h => h.owned).length), stat('Due', data.due), stat('Members', Object.values(data.members || {}).length)));
+  if (data.gang && data.vpn && data.notice) panel.append(el('div', { className: 'card pinned' }, el('b', { textContent: 'Notice' }), el('span', { textContent: data.notice })));
+  // while placing or calibrating: what to do, and the way back
+  if (data.admin && (view.place || view.calib)) panel.append(el('div', { className: 'card' },
+    el('small', { textContent: view.calib ? 'Zoom in, then click the map exactly where you are standing now.' : 'Click the map to place test hexes.' }),
+    btn(view.calib ? 'Cancel' : 'Done', () => { view.calib = view.place = false; view.section = 'admin'; open('gang'); }, 'primary')));
+  panel.append(tabs, list, el('div', { className: 'foot' },
+    btn('Reset view', () => { k = kstart; centre(); }), btn('⟳', () => post('refresh'))));
+  // centre on the player (or the middle of the map)
+  const centre = () => {
+    const fx = data.pos ? (data.pos.x - b.minX) / (b.maxX - b.minX) : .5, fy = data.pos ? (b.maxY - data.pos.y) / (b.maxY - b.minY) : .5;
+    x = map.clientWidth / 2 - k * w * fx; y = map.clientHeight / 2 - k * ht * fy; apply();
+  };
+  if (k) apply(); else { k = kstart; centre(); }
+  render(); hover();
+}
+
+// full-screen admin page, next to Territory and HQ
+function adminPage(body) {
+  const hexes = Object.values(data.hexes || {});
+  const page = el('div', { className: 'main admin' });
+  const confirmBtn = (text, run) => { const c = btn(text, () => { if (c.textContent !== text) return run(); c.textContent = 'Click again to confirm'; setTimeout(() => c.textContent = text, 3000); }); return c; };
+  // placing and calibrating need the map, so these jump to Territory
+  const onMap = mode => { view.calib = mode === 'calib'; view.place = mode === 'place'; view.sel = null; view.section = 'map'; open('gang'); };
+    const cal = data.calibration;
+    const status = !cal.calibrated ? 'Calibrate at 4 spread-out spots: north, south, east and west.'
+      : `Calibrated from ${cal.points || 1} spot${cal.points > 1 ? 's' : ''}.`;
+    const card = (title, ...kids) => el('div', { className: 'card' }, el('b', { textContent: title }), ...kids.filter(Boolean));
+    const gangs = [...new Set(hexes.map(h => h.gang))].sort();
+    const names = [...new Set([data.gang, ...Object.values(data.gangs || {}), ...gangs].filter(Boolean))];
+    const t = view.test; if (!names.includes(t.gang)) t.gang = names[0];
+    const pick = el('select', { onchange: () => t.gang = pick.value }, ...names.map(n => el('option', { value: n, textContent: n })));
+    pick.value = t.gang || '';
+    const pct = el('input', { type: 'number', min: 1, max: 100, value: t.percent, style: 'width:70px', oninput: () => t.percent = +pct.value });
+    const spawn = extra => post('adminSpawn', { gang: t.gang, percent: t.percent, ...extra });
+    // one upkeep timer for every hex; typed values are kept while the list redraws
+    const u = view.timer ??= {};
+    const timeBox = (key, val, max) => { const i = el('input', { type: 'number', min: 0, max, value: u[key] ?? val, style: 'width:56px', oninput: () => u[key] = i.value }); return i; };
+    const hrs = timeBox('h', Math.floor(data.timer / 60), 720), min = timeBox('m', data.timer % 60, 59);
+    const timer = minutes => { view.timer = {}; post('adminUpkeep', { minutes }); };
+    const dv = view.decay ??= {};
+    const decayBox = (key, val, max) => { const i = el('input', { type: 'number', min: 0, max, value: dv[key] ?? val, style: 'width:56px', oninput: () => dv[key] = i.value }); return i; };
+    const days = decayBox('d', Math.floor(data.decay.hours / 24), 30), rest = decayBox('h', data.decay.hours % 24, 23);
+    const decay = hours => { view.decay = {}; post('adminDecay', { hours }); };
+    // gangs: create, recolour, and put people in them. Swatches and a hex box, as FiveM can't show a colour picker
+    const m = data.manage || {}, list = Object.values(m.list || {}), people = Object.values(m.people || {});
+    const g = view.gangs ??= { label: '', colour: '#e5484d' };
+    const text = (key, placeholder, max) => el('input', { placeholder, maxLength: max, value: g[key] ?? '', oninput: e => g[key] = e.target.value });
+    const swatches = run => el('div', { className: 'row' }, ...['#e5484d', '#e38b16', '#f5c400', '#2ecc71', '#0ea5b7', '#4f8cff', '#9b4dff', '#ec4899']
+      .map(c => el('button', { title: c, style: `background:${c};width:22px;height:22px;padding:0`, onclick: () => run(c) })));
+    const select = (key, options) => {
+      if (!options.some(o => String(o[0]) === String(g[key]))) g[key] = options[0]?.[0];
+      const s = el('select', { onchange: () => { g[key] = s.value; redraw(); } }, ...options.map(o => el('option', { value: o[0], textContent: o[1] })));
+      s.value = g[key] ?? ''; return s;
+    };
+    const redraw = () => { document.activeElement.blur(); open('gang'); };
+    const newColour = text('colour', '#ff8800', 7);
+    const create = card('Create gang', text('label', 'Gang name', 30), swatches(c => { g.colour = newColour.value = c; }), newColour,
+      btn('Create', () => { if (g.label.trim()) { post('adminCreateGang', { label: g.label, colour: g.colour }); g.label = ''; redraw(); } }, 'primary'));
+    const who = select('who', people.map(p => [p.id, `[${p.id}] ${p.name} · ${p.gang === 'none' ? 'no gang' : `${p.gang} ${p.rank || ''}`}`]));
+    const to = select('to', list.map(x => [x.name, x.label]));
+    const ranks = Object.values(list.find(x => x.name === g.to)?.ranks || {});
+    const rank = select('rank', ranks.map(r => [r.level, r.name]));
+    const members = card('Hire / rank / fire', ...(people.length && list.length ? [who, to, rank,
+      btn('Hire / set rank', () => post('adminAssign', { id: +g.who, gang: g.to, level: +g.rank }), 'primary'),
+      confirmBtn('Remove from gang', () => post('adminAssign', { id: +g.who, gang: 'none' }))] : [el('small', { textContent: 'No gangs or players yet.' })]));
+    const tester = select('tester', people.map(p => [p.id, `[${p.id}] ${p.name}`]));
+    const test = card('Test invite prompt', el('small', { textContent: 'Shows the Y / N prompt. Nobody joins or leaves a gang.' }), tester,
+      btn('Show on their screen', () => post('adminTestInvite', { id: +g.tester })),
+      btn('Show on my screen', () => post('adminTestInvite', {}), 'primary'));
+    const doomed = select('doomed', list.map(x => [x.name, x.label]));
+    const remove = card('Delete gang', el('small', { textContent: 'Removes its members, territory, bank money and notice.' }), ...(list.length
+      ? [doomed, confirmBtn('Delete gang', () => post('adminDeleteGang', { gang: g.doomed }))] : []));
+    const paint = select('paint', list.map(x => [x.name, x.label]));
+    const current = data.colors[g.paint] || '';
+    const hex = el('input', { placeholder: '#ff8800', maxLength: 7, value: g.hex ?? current, oninput: e => g.hex = e.target.value });
+    const recolour = c => { post('adminColour', { gang: g.paint, colour: c }); delete g.hex; redraw(); };
+    paint.onchange = () => { g.paint = paint.value; delete g.hex; redraw(); };
+    const colours = card('Gang colour', paint, el('div', { style: `height:8px;border-radius:4px;background:${current || '#888'}` }),
+      swatches(recolour), hex, btn('Save colour', () => recolour(hex.value)));
+    page.replaceChildren(
+      create, remove, members, test, colours,
+      card('Upkeep timer (all hexes)', el('div', { className: 'row' }, hrs, el('small', { textContent: 'h' }), min, el('small', { textContent: 'm' })),
+        confirmBtn('Set for all hexes', () => { const m = +hrs.value * 60 + +min.value; if (m > 0) timer(m); }),
+        confirmBtn('Make all due now', () => timer(0))),
+      card('Decay', el('small', { textContent: data.decay.hours ? `A ${data.decay.from}% hex reaches 0% in ${Math.floor(data.decay.hours / 24)}d ${data.decay.hours % 24}h.` : 'Decay is off.' }),
+        el('div', { className: 'row' }, days, el('small', { textContent: 'd' }), rest, el('small', { textContent: 'h' })),
+        btn('Save', () => { const h = +days.value * 24 + +rest.value; if (h > 0) decay(h); }, 'primary'),
+        confirmBtn('Turn decay off', () => decay(0))),
+      card('Test sales', el('small', { textContent: 'Fakes sales on the hex you are standing in. Each press adds 25%.' }),
+        ...Object.values(data.gangs || {}).map(g => btn(`${g} sells here`, () => post('adminHere', { gang: g })))),
+      card('Test hexes', el('div', { className: 'row' }, pick, pct, el('small', { textContent: '%' })),
+        el('div', { className: 'row' }, btn('Spawn here', () => spawn()), btn('Spawn 7', () => spawn({ cluster: true }))),
+        btn('Click map to place', () => onMap('place')),
+        confirmBtn('Remove test hexes', () => post('adminSpawn', { clear: true }))),
+      card('Map calibration', el('small', { textContent: status }),
+        cal && btn('Calibrate', () => onMap('calib'), 'primary'),
+        cal && cal.calibrated && confirmBtn('Reset calibration', () => post('adminCalibrate', { reset: true }))),
+      card('Remove all hexes', ...(gangs.length ? gangs.map(g => confirmBtn(g, () => post('adminClear', { gang: g }))) : [el('small', { textContent: 'No hexes yet.' })])));
+  body.append(page);
+  page.scrollTop = view.scroll || 0; // stay put when the page redraws
+  page.onscroll = () => view.scroll = page.scrollTop;
+}
+
+const drafts = {}; // half-typed boxes survive a redraw
+function hqApp(body) {
+  const q = data.hq;
+  if (!q) return body.append(el('div', { className: 'main' }, el('h2', { textContent: 'Not in a gang' })));
+  const card = (title, ...kids) => el('div', { className: 'card' }, el('b', { textContent: title }), ...kids.filter(Boolean));
+  const confirmBtn = (text, run, cls) => { const c = btn(text, () => { if (c.textContent !== text) return run(); c.textContent = 'Sure?'; setTimeout(() => c.textContent = text, 3000); }, cls); return c; };
+  const keep = (key, node) => { node.value = drafts[key] ?? node.value; node.oninput = () => drafts[key] = node.value; return node; };
+  const ranks = Object.values(q.ranks || {});
+  const all = Object.values(data.members || {});
+
+  const amount = keep('amount', el('input', { type: 'number', min: 1, placeholder: 'Amount', style: 'width:100%' }));
+  const money = name => () => { const n = Math.floor(+amount.value); if (n > 0) { post(name, { amount: n }); delete drafts.amount; amount.value = ''; } };
+  const cash = n => '$' + Number(n || 0).toLocaleString('en-GB');
+  const owned = Object.values(data.hexes || {}).filter(h => h.gang === data.gang && h.owned).length;
+  const stat = (label, value, props = {}) => el('div', { className: 'stat', ...props }, el('b', { textContent: value }), el('small', { textContent: label }));
+  const toMap = () => { view.section = 'map'; open('gang'); };
+  const top = el('div', { className: 'hq-top' },
+    stat('Gang bank', cash(q.balance)),
+    stat('Members online', `${all.filter(m => m.online).length} / ${all.length}`),
+    stat('Hexes owned', owned),
+    data.due ? stat(`Upkeep due (${cash(data.cost)} each) · open map`, data.due, { className: 'stat warn', onclick: toMap }) : stat('Upkeep due', 'None'));
+
+  const bank = card('Gang bank', amount,
+    el('div', { className: 'row' }, btn('Deposit cash', money('gangDeposit'), 'primary'), q.boss && btn('Withdraw', money('gangWithdraw')) || ''));
+
+  const note = keep('notice', el('textarea', { maxLength: 500, value: q.notice, placeholder: 'Message for the gang', style: 'flex:none;min-height:120px;width:100%' }));
+  const notice = card('Notice board', ...(q.boss
+    ? [note, el('div', { className: 'row' }, btn('Post notice', () => { post('gangNotice', { text: note.value }); delete drafts.notice; }, 'primary'),
+      q.notice ? confirmBtn('Delete notice', () => { post('gangNotice', { text: '' }); delete drafts.notice; note.value = ''; }, 'danger') : '')]
+    : [el('span', { textContent: q.notice || 'Nothing posted yet.', style: 'white-space:pre-wrap' })]));
+
+  const row = m => {
+    const me = m.id === data.id;
+    const manage = q.boss && !me && (q.admin || m.level < q.level);
+    const initials = String(m.name).split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase();
+    const c = el('div', { className: 'card member' },
+      el('div', { className: 'face2' }, initials, el('span', { className: m.online ? 'status live' : 'status' })),
+      el('div', { className: 'who' }, el('b', { textContent: me ? `${m.name} (you)` : m.name }),
+        el('small', { textContent: `${m.boss ? '★ ' : ''}${m.rank} · ${m.online ? 'Online' : 'Offline'}` })));
+    if (manage) {
+      const pick = el('select', { ariaLabel: `Rank for ${m.name}` }, ...ranks.filter(r => q.admin || r.level <= q.level).map(r => el('option', { value: r.level, textContent: r.name })));
+      pick.value = m.level;
+      pick.onchange = () => post('gangRank', { cid: m.id, level: +pick.value });
+      c.append(pick, confirmBtn('Fire', () => post('gangKick', { cid: m.id }), 'danger'));
+    }
+    return c;
+  };
+  const roster = el('div', { className: 'hq-col' },
+    el('div', { className: 'head' }, el('b', { textContent: 'Members' }), confirmBtn('Leave gang', () => post('gangLeave'), 'danger')),
+    ...all.map(row));
+
+  const csn = keep('csn', el('input', { placeholder: 'Their CSN', maxLength: 60, ariaLabel: 'CSN to hire', style: 'width:100%' }));
+  const invite = () => { if (csn.value.trim()) { post('gangHire', { csn: csn.value }); delete drafts.csn; csn.value = ''; csn.blur(); } };
+  csn.onkeydown = e => { if (e.key === 'Enter') invite(); };
+  const hire = q.boss && card('Hire', csn, btn('Send invite', invite, 'primary'),
+    el('small', { textContent: 'They must be online. Their CSN is shown in Dark Chat.' }));
+  const entries = [];
+  for (const e of Object.values(q.log || {})) { // repeats in a row become one line with a count
+    const last = entries[entries.length - 1];
+    if (last && last.text === e.text) last.count++; else entries.push({ ...e, count: 1 });
+  }
+  const activity = card('Activity', el('div', { className: 'list' }, ...(entries.length
+    ? entries.map(e => el('div', { className: 'entry' }, el('div', { textContent: e.count > 1 ? `${e.text} ×${e.count}` : e.text }), el('small', { textContent: e.when })))
+    : [el('small', { textContent: 'Nothing yet.' })])));
+  activity.classList.add('feed');
+
+  body.append(el('div', { className: 'hq' }, top, el('div', { className: 'hq-col' }, bank, notice), roster,
+    el('div', { className: 'hq-col' }, ...[hire, activity].filter(Boolean))));
+}
+
+const close = () => { $('vpn').hidden = true; $('laptop').hidden = true; post('close'); };
+onmessage = e => {
+  const d = e.data;
+  if (d.type === 'vpnfocus') { if (!$('vpn').hidden) { window.focus(); $('alias').focus(); } return; }
+  if (d.type === 'vpn') { $('laptop').hidden = true; $('vpn').hidden = false; $('alias').value = ''; $('alias').focus(); return; }
+  if (d.type === 'mail') { data.mail = d.mail; desktop(); if (app === 'mail') open('mail'); return; }
+  if (d.type === 'live') { const typing = $('body').contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+    if (!$('laptop').hidden && !dragging && !typing && signature(d) !== signature(data)) { data = d; desktop(); if (app === 'gang') open('gang'); } return; }
+  if (!d.refresh) view = freshView();
+  data = d; $('vpn').hidden = true; $('laptop').hidden = false; applyPrefs(); desktop(); open(d.refresh ? 'gang' : null);
+};
+$('x').onclick = () => open(null);
+$('max').onclick = () => { $('win').classList.toggle('max'); if (app === 'gang') open('gang'); };
+$('start').onclick = () => $('menu').hidden = !$('menu').hidden;
+$('power').onclick = close;
+$('cancel').onclick = close;
+const connect = () => { const name = $('alias').value.trim(); if (name) { $('vpn').hidden = true; post('vpn', { name }); } };
+$('connect').onclick = connect;
+$('alias').onkeydown = e => { if (e.key === 'Enter') connect(); };
+onkeydown = e => {
+  if (e.key === 'Escape') return close();
+  const key = { Enter: '=', Backspace: '⌫' }[e.key] || e.key;
+  if (app === 'calc' && !$('laptop').hidden && /^[\d.+\-*/=⌫]$/.test(key)) { e.preventDefault(); press(key); }
+};
+</script>
+<link rel="stylesheet" href="desktop.css">
+<script src="desktop.js"></script>
+<script src="games.js"></script>
+<script src="lock.js"></script>
+<script src="chat.js"></script>
+<script src="invite.js"></script>

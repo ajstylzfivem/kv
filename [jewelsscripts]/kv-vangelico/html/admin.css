@@ -1,0 +1,117 @@
+/* admin setup menu + weapon registration HUD. Everything is prefixed a- so it never touches the hacking / drill panel */
+#admin {
+    position: fixed; inset: 0; display: grid; place-items: center;
+    background: radial-gradient(ellipse at center, rgba(4, 8, 10, 0.55), rgba(4, 8, 10, 0.82));
+    animation: a-fade 0.2s ease-out;
+}
+@keyframes a-fade { from { opacity: 0; } to { opacity: 1; } }
+.a-win {
+    width: min(1120px, 95vw); height: min(700px, 92vh); display: grid; grid-template-columns: 272px 1fr; overflow: hidden;
+    background: var(--panel); border: 1px solid var(--edge); border-radius: 16px; box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65);
+}
+
+/* ---- left rail: one button per store */
+#a-rail { display: flex; flex-direction: column; gap: 10px; padding: 20px 14px; background: rgba(255, 255, 255, 0.025); border-right: 1px solid var(--edge); overflow-y: auto; }
+.a-brand .a-tag { font-size: 10px; letter-spacing: 0.22em; color: var(--acc); font-weight: 700; }
+.a-brand h1 { font-size: 19px; letter-spacing: 0.06em; margin-top: 4px; }
+.a-brand p { font-size: 11.5px; color: var(--dim); margin: 4px 0 8px; line-height: 1.4; }
+.a-store {
+    --sc: var(--acc); position: relative; display: block; width: 100%; text-align: left; cursor: pointer; color: var(--text); font: inherit;
+    padding: 12px 14px 12px 16px; border-radius: 11px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--edge);
+    transition: background 0.12s, border-color 0.12s, transform 0.12s;
+}
+.a-store::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 3px; background: var(--sc); opacity: 0.4; }
+.a-store:hover { background: rgba(255, 255, 255, 0.07); }
+.a-store.on { background: rgba(255, 255, 255, 0.09); border-color: var(--sc); box-shadow: 0 0 0 1px var(--sc) inset; }
+.a-store.on::before { opacity: 1; }
+.a-store .a-sn { display: block; font-size: 13.5px; font-weight: 700; padding-right: 54px; }
+.a-store .a-sm { display: block; font-size: 10.5px; letter-spacing: 0.06em; color: var(--dim); margin-top: 3px; }
+.a-store .a-num { position: absolute; right: 12px; top: 12px; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 20px; background: rgba(255, 255, 255, 0.07); color: var(--dim); }
+.a-store.ready .a-num { background: rgba(61, 220, 151, 0.18); color: var(--acc); }
+.a-prog { display: block; height: 4px; margin-top: 9px; border-radius: 4px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.a-prog i { display: block; height: 100%; background: var(--sc); border-radius: 4px; transition: width 0.25s; }
+.a-rail-foot { margin-top: auto; font-size: 10.5px; color: #566561; letter-spacing: 0.08em; line-height: 1.6; }
+
+/* ---- right side: the selected store */
+#a-main { padding: 22px 26px 18px; overflow-y: auto; --sc: var(--acc); }
+#a-main::-webkit-scrollbar, #a-rail::-webkit-scrollbar { width: 6px; }
+#a-main::-webkit-scrollbar-thumb, #a-rail::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 6px; }
+.a-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--edge); }
+.a-head .a-tag { font-size: 10px; letter-spacing: 0.22em; color: var(--sc); font-weight: 700; }
+.a-head h2 { font-size: 22px; letter-spacing: 0.03em; margin-top: 4px; }
+.a-head p { font-size: 12px; color: var(--dim); margin-top: 3px; }
+.a-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.a-pill { display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: 0.12em; padding: 4px 9px; border-radius: 20px; background: rgba(255, 255, 255, 0.07); color: var(--dim); white-space: nowrap; }
+.a-pill.ok { background: rgba(61, 220, 151, 0.16); color: var(--acc); }
+.a-pill.miss { background: rgba(242, 193, 78, 0.14); color: var(--warn); }
+.a-pill.live { background: rgba(255, 77, 94, 0.16); color: var(--bad); }
+
+.a-notes { display: flex; flex-direction: column; gap: 7px; margin-top: 14px; }
+.a-note { font-size: 12px; line-height: 1.45; padding: 9px 12px; border-radius: 9px; border: 1px solid var(--edge); background: rgba(255, 255, 255, 0.04); color: var(--dim); }
+.a-note.warn { border-color: rgba(242, 193, 78, 0.4); background: rgba(242, 193, 78, 0.08); color: #f0d38a; }
+.a-note.good { border-color: rgba(61, 220, 151, 0.35); background: rgba(61, 220, 151, 0.08); color: var(--acc); }
+.a-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.a-chip { font-size: 10.5px; padding: 3px 9px; border-radius: 20px; background: rgba(255, 255, 255, 0.07); color: var(--text); }
+
+.a-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; margin-top: 16px; align-items: start; }
+.a-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.a-col-t { font-size: 10px; letter-spacing: 0.2em; color: var(--dim); font-weight: 700; }
+.a-card { padding: 14px 15px; border-radius: 12px; background: rgba(255, 255, 255, 0.035); border: 1px solid var(--edge); }
+.a-card-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.a-card-h h3 { font-size: 14px; letter-spacing: 0.03em; }
+.a-hint { font-size: 11.5px; color: var(--dim); line-height: 1.45; margin: 6px 0 10px; }
+.a-coord { font: 600 12px 'Consolas', 'Courier New', monospace; color: var(--text); padding: 7px 10px; border-radius: 8px; background: rgba(0, 0, 0, 0.3); margin-bottom: 10px; }
+.a-coord.none { color: #566561; }
+.a-row { display: flex; gap: 7px; flex-wrap: wrap; }
+
+.a-btn {
+    cursor: pointer; font: 700 11.5px 'Segoe UI', Arial, sans-serif; letter-spacing: 0.06em; color: var(--text); padding: 8px 12px; border-radius: 8px;
+    background: rgba(255, 255, 255, 0.07); border: 1px solid var(--edge); transition: background 0.12s, border-color 0.12s, color 0.12s;
+}
+.a-btn:hover { background: rgba(255, 255, 255, 0.13); }
+.a-btn.pri { background: rgba(61, 220, 151, 0.14); border-color: rgba(61, 220, 151, 0.55); color: var(--acc); }
+.a-btn.pri:hover { background: var(--acc); color: #06120d; }
+.a-btn.bad { color: #ff8793; }
+.a-btn.bad:hover, .a-btn.bad.armed { background: var(--bad); border-color: var(--bad); color: #fff; }
+.a-btn.mini { padding: 4px 9px; font-size: 10.5px; }
+.a-btn.wide { width: 100%; padding: 11px; font-size: 12px; }
+.a-x { cursor: pointer; width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--edge); background: rgba(255, 255, 255, 0.05); color: var(--dim); font: 700 14px inherit; }
+.a-x:hover { background: var(--bad); color: #fff; border-color: var(--bad); }
+
+.a-list { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 5px; max-height: 170px; overflow-y: auto; }
+.a-list li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; background: rgba(0, 0, 0, 0.26); font-size: 12px; }
+.a-list li b { color: var(--sc); min-width: 24px; }
+.a-list li .a-mono { font: 600 11.5px 'Consolas', 'Courier New', monospace; color: var(--text); flex: 1; }
+.a-list li.empty { color: #566561; justify-content: center; padding: 11px; font-size: 11.5px; }
+.a-count { font-size: 11px; font-weight: 800; min-width: 24px; text-align: center; padding: 3px 8px; border-radius: 20px; background: rgba(255, 255, 255, 0.08); }
+.a-count.some { background: color-mix(in srgb, var(--sc) 22%, transparent); color: var(--sc); }
+
+/* ---- weapon registration HUD */
+#a-hud {
+    position: fixed; left: 50%; bottom: 7vh; transform: translateX(-50%); width: min(520px, 92vw); padding: 14px 18px 12px;
+    background: var(--panel); border: 1px solid var(--edge); border-radius: 14px; box-shadow: 0 16px 50px rgba(0, 0, 0, 0.55), inset 0 3px 0 var(--acc);
+    animation: a-rise 0.25s ease-out;
+}
+@keyframes a-rise { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+#a-hud.registered { box-shadow: 0 16px 50px rgba(0, 0, 0, 0.55), inset 0 3px 0 var(--bad); }
+#a-hud.warn { box-shadow: 0 16px 50px rgba(0, 0, 0, 0.55), inset 0 3px 0 var(--warn); }
+.a-hud-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.a-hud-top .a-tag { font-size: 10px; letter-spacing: 0.22em; color: var(--acc); font-weight: 800; }
+.a-hud-top .a-st { font-size: 11px; color: var(--dim); }
+.a-hud-mid { display: flex; align-items: baseline; justify-content: space-between; margin-top: 6px; }
+.a-hud-mid h2 { font-size: 18px; letter-spacing: 0.05em; }
+.a-hud-mid span { font-size: 12px; font-weight: 700; color: var(--acc); }
+.a-hud-msg { margin-top: 8px; padding: 9px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; background: rgba(255, 255, 255, 0.05); color: var(--dim); }
+#a-hud.new .a-hud-msg { background: rgba(61, 220, 151, 0.12); color: var(--acc); }
+#a-hud.registered .a-hud-msg { background: rgba(255, 77, 94, 0.12); color: #ff8793; }
+#a-hud.warn .a-hud-msg { background: rgba(242, 193, 78, 0.12); color: var(--warn); }
+.a-keys { display: flex; gap: 14px; justify-content: center; margin-top: 10px; font-size: 10.5px; color: var(--dim); letter-spacing: 0.04em; }
+.a-keys kbd { font: 700 10px 'Segoe UI', Arial, sans-serif; padding: 2px 6px; margin-right: 4px; border-radius: 5px; background: rgba(255, 255, 255, 0.1); border: 1px solid var(--edge); color: var(--text); }
+
+/* double door switch + HUD badge */
+.a-check { display: flex; align-items: center; gap: 9px; padding: 8px 10px; margin-bottom: 8px; border-radius: 8px; background: rgba(0, 0, 0, 0.26); cursor: pointer; font-size: 11.5px; color: var(--dim); }
+.a-check b { color: var(--text); margin-right: 4px; }
+.a-check input { width: 15px; height: 15px; accent-color: var(--acc); cursor: pointer; }
+.a-list li .a-pill { font-size: 9px; padding: 2px 7px; }
+.a-dbl { font-style: normal; font-size: 9.5px; letter-spacing: 0.12em; margin-left: 10px; padding: 3px 8px; border-radius: 20px; vertical-align: middle; background: rgba(255, 255, 255, 0.08); color: var(--dim); }
+.a-dbl.on { background: rgba(61, 220, 151, 0.18); color: var(--acc); }

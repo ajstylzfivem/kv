@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KV Inventory</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" class="hidden">
+
+    <div id="layout">
+    <div id="panel">
+        <header>
+            <div class="title">
+                <span class="title-text">Inventory</span>
+                <button id="pen" class="icon-btn" title="Customise">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                </button>
+            </div>
+            <button id="close" class="icon-btn" title="Close">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </header>
+
+        <div id="weight">
+            <div class="w-bar"><div id="w-fill"></div></div>
+            <div id="w-text"></div>
+        </div>
+
+        <div id="grid"></div>
+
+        <footer>Keys 1-6 use slots 1-6 &middot; R reloads &middot; Drag outside to drop &middot; Ctrl+click quick moves (other menu, or drops) &middot; Right-click for options</footer>
+    </div>
+
+    <div id="ground" class="hidden">
+        <header><div class="title"><span class="title-text">Ground</span></div></header>
+        <div id="ground-grid"></div>
+        <footer>Drag an item into your inventory to pick it up</footer>
+    </div>
+
+    <div id="pouch" class="hidden">
+        <header><div class="title"><span class="title-text" id="pouch-title">Pouch</span></div></header>
+        <div id="pouch-grid"></div>
+        <footer id="pouch-hint"></footer>
+    </div>
+    </div>
+
+    <div id="customize" class="hidden">
+        <h4>Customise</h4>
+
+        <label class="row">
+            <span>Slot size</span><output id="o-size"></output>
+            <input type="range" id="c-size" min="56" max="120" step="1">
+        </label>
+
+        <label class="row">
+            <span>Gap between slots</span><output id="o-gap"></output>
+            <input type="range" id="c-gap" min="0" max="24" step="1">
+        </label>
+
+        <div class="row accent-row">
+            <span>Accent colour</span>
+            <div class="swatches" id="swatches"></div>
+            <input type="color" id="c-accent">
+        </div>
+
+        <label class="row">
+            <span>Slot opacity</span><output id="o-slotop"></output>
+            <input type="range" id="c-slotop" min="0" max="100" step="1">
+        </label>
+
+        <label class="row">
+            <span>Panel opacity</span><output id="o-opacity"></output>
+            <input type="range" id="c-opacity" min="0" max="100" step="1">
+        </label>
+
+        <div class="row inline">
+            <span>Panel colour</span>
+            <input type="color" id="c-panel">
+        </div>
+
+        <div class="row inline">
+            <span>Slot colour</span>
+            <input type="color" id="c-slot">
+        </div>
+
+        <button id="c-reset" class="btn">Reset to default</button>
+    </div>
+
+    <div id="ctx" class="hidden">
+        <div id="ctx-title"></div>
+        <button id="ctx-use">Use</button>
+        <button id="ctx-give">Give</button>
+        <button id="ctx-split">Split</button>
+    </div>
+
+    <div id="amount" class="hidden">
+        <div class="card">
+            <h3 id="am-title"></h3>
+            <p id="am-sub"></p>
+            <div class="am-row">
+                <input type="range" id="am-range" min="1" max="2" value="1">
+                <input type="number" id="am-num" min="1" max="2" value="1">
+            </div>
+            <div class="chips">
+                <button data-q="min">1</button>
+                <button data-q="half">Half</button>
+                <button data-q="max">Max</button>
+            </div>
+            <div class="actions">
+                <button id="am-cancel" class="btn">Cancel</button>
+                <button id="am-ok" class="btn primary"></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="tooltip" class="hidden"></div>
+    <div id="ghost" class="hidden"></div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

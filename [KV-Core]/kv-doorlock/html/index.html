@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KV Doorlock</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- white padlock that sits on the nearest door -->
+<div id="lockicon" class="hidden">
+  <svg id="ic-locked" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2Zm-7-2a2 2 0 0 1 4 0v2h-4V7Zm3 9.7V18h-2v-1.3a1.8 1.8 0 1 1 2 0Z"/></svg>
+  <svg id="ic-open" class="hidden" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 9H10V7a2 2 0 0 1 4 0 1 1 0 1 0 2 0 4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2Zm-4 7.7V18h-2v-1.3a1.8 1.8 0 1 1 2 0Z"/></svg>
+</div>
+
+<div id="app" class="hidden">
+  <div class="panel">
+    <header>
+      <div class="title"><svg viewBox="0 0 24 24"><path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2Zm-7-2a2 2 0 0 1 4 0v2h-4V7Z"/></svg> Doorlock</div>
+      <input id="search" type="search" placeholder="Search doors…" autocomplete="off">
+      <button id="btnAdd" class="primary">+ Add door</button>
+      <button id="btnClose" class="ghost" title="Close (Esc)">✕</button>
+    </header>
+
+    <div class="body">
+      <aside>
+        <div class="aside-title">Categories <button id="btnCatAdd" class="mini" title="New category">+</button></div>
+        <ul id="cats"></ul>
+      </aside>
+      <main id="list"></main>
+    </div>
+    <footer id="status"></footer>
+  </div>
+
+  <!-- add / edit door -->
+  <div id="formWrap" class="overlay hidden">
+    <div class="form">
+      <h2 id="formTitle">Add door</h2>
+
+      <label>Name
+        <input id="fName" maxlength="64" placeholder="e.g. Police front door">
+      </label>
+
+      <div class="row">
+        <label>Category
+          <select id="fCat"></select>
+        </label>
+        <label>Lock range (m)
+          <input id="fDist" type="number" min="0.5" max="15" step="0.5">
+        </label>
+        <label>Auto-lock (sec, 0 = off)
+          <input id="fAuto" type="number" min="0" max="3600" step="1">
+        </label>
+      </div>
+
+      <label>Lock sound
+        <select id="fSound"><option value="click">Click</option><option value="fob">Key fob</option></select>
+      </label>
+
+      <div class="label">Door type</div>
+      <div id="fType" class="seg">
+        <button data-type="single"><b>Single</b><small>one door</small></button>
+        <button data-type="double"><b>Double</b><small>pick both halves</small></button>
+        <button data-type="sliding"><b>Sliding</b><small>automatic / sliding</small></button>
+        <button data-type="garage"><b>Garage</b><small>garage or gate</small></button>
+      </div>
+
+      <div class="pickbox">
+        <div>
+          <div class="label">Door objects</div>
+          <div id="pickInfo" class="pickinfo"></div>
+          <div class="hint">Close the door first (sliding / garage doors are saved where they are standing). Then press the button, take out a pistol, aim at the door and left click. No bullets are fired.</div>
+        </div>
+        <button id="btnPick" class="primary">Pick with pistol</button>
+      </div>
+
+      <div class="label">Who can lock / unlock <span class="hint inline">leave all empty = anyone</span></div>
+      <div id="fJobs" class="jobs"></div>
+      <button id="btnJob" class="mini wide">+ Add job</button>
+      <div class="row">
+        <label>Key item(s) <small>comma separated item names</small>
+          <input id="fItems" placeholder="e.g. police_key, house_key">
+        </label>
+        <label>Citizen ID(s) <small>comma separated</small>
+          <input id="fCids" placeholder="e.g. ABC12345">
+        </label>
+      </div>
+
+      <label class="check"><input id="fLocked" type="checkbox" checked> Locked right now</label>
+
+      <div id="formErr" class="err"></div>
+      <div class="actions">
+        <button id="btnCancel" class="ghost">Cancel</button>
+        <button id="btnSave" class="primary">Save door</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- small prompt (category name / confirm) -->
+  <div id="askWrap" class="overlay hidden">
+    <div class="form small">
+      <h2 id="askTitle"></h2>
+      <input id="askInput" maxlength="48">
+      <div id="askText" class="hint"></div>
+      <div class="actions">
+        <button id="askNo" class="ghost">Cancel</button>
+        <button id="askYes" class="primary">OK</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

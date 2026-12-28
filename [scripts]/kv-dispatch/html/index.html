@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><style>
+:root{--ink:#f2f5fa;--mute:rgba(242,245,250,.62);--line:rgba(255,255,255,.09);--panel:rgba(15,19,29,.9);--tone:#6ea8ff;--tone-bg:rgba(110,168,255,.14)}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;color:var(--ink);background:transparent;overflow:hidden}
+[hidden]{display:none!important}
+
+/* ---------- alert card ---------- */
+#a{position:fixed;top:90px;right:24px;width:352px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px 12px;font-size:13px;line-height:1.45;box-shadow:0 12px 32px rgba(0,0,0,.45);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#a.urgent{--tone:#ff7a72;--tone-bg:rgba(255,95,86,.15)}
+#a.in{animation:in .22s ease-out}
+@keyframes in{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#a.in{animation:none}}
+
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.tag{display:inline-flex;align-items:center;gap:6px;background:var(--tone-bg);color:var(--tone);border-radius:999px;padding:2px 10px 2px 8px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.sex{margin-left:6px;background:rgba(255,255,255,.08);color:var(--ink);border-radius:999px;padding:2px 10px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.tag i{width:6px;height:6px;border-radius:50%;background:currentColor}
+#n{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+h1{margin:0;font-size:17px;line-height:1.25;font-weight:650;overflow-wrap:anywhere}
+#m{margin:4px 0 0;color:var(--mute);overflow-wrap:anywhere}
+#m:empty{display:none}
+
+.where{display:flex;align-items:center;gap:8px;margin-top:12px;padding:8px 10px;background:rgba(255,255,255,.05);border-radius:9px;font-weight:600}
+.where svg{flex:none;width:15px;height:15px;color:var(--mute)}
+#w{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#far{color:var(--mute);font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+#u{margin-top:8px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:12px;color:var(--mute)}
+#u:empty{display:none}
+#u span{background:rgba(120,230,170,.13);color:#8be9b4;border-radius:999px;padding:1px 9px;font-weight:600}
+
+/* ---------- key hints ---------- */
+.status{display:none;margin-top:10px;font-size:12px;font-weight:600;color:#8be9b4}
+.status.on{display:block}
+.k{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px;font-size:12px;color:var(--mute)}
+.k span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+kbd{font:inherit;font-weight:700;font-size:11px;color:var(--ink);background:rgba(255,255,255,.09);border:1px solid var(--line);border-radius:5px;padding:0 6px;line-height:18px;min-width:20px;text-align:center}
+
+/* ---------- admin test panel ---------- */
+#test{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:540px;max-height:80vh;overflow:auto;background:#0e1320;border:1px solid var(--line);border-radius:14px;padding:0 18px 14px;font-size:13px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#test .head{position:sticky;top:0;background:#0e1320;padding:16px 0 10px;border-bottom:1px solid var(--line);z-index:1}
+#test h2{margin:0 0 10px;font-size:18px;font-weight:650}
+#test h3{margin:16px 0 2px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+#test button{font:inherit;font-weight:600;color:var(--ink);background:rgba(255,255,255,.09);border:1px solid var(--line);border-radius:7px;padding:5px 14px;cursor:pointer;transition:background .12s}
+#test button:hover{background:rgba(255,255,255,.16)}
+#test button.go{background:#3b82f6;border-color:transparent}
+#test button.go:hover{background:#5b97f7}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.row small{display:block;color:var(--mute)}
+.bar{display:flex;justify-content:space-between;align-items:center}
+.bar label{display:flex;align-items:center;gap:6px;color:var(--mute)}
+</style></head><body>
+<div id="a" hidden>
+  <div class="top"><span><span class="tag"><i></i><span id="tag"></span></span><span class="sex" id="sex" hidden></span></span><span id="n"></span></div>
+  <h1 id="t"></h1>
+  <p id="m"></p>
+  <div class="where">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+    <span id="w"></span><span id="far"></span>
+  </div>
+  <div id="u"></div>
+  <div class="status" id="st">Responding: waypoint set</div>
+  <div class="k"><span><kbd id="kr"></kbd><em id="rt" style="font-style:normal">Respond</em></span><span><kbd id="kp"></kbd>Prev</span><span><kbd id="kn"></kbd>Next</span></div>
+</div>
+<div id="test" hidden><div class="head"><h2>Dispatch test panel</h2>
+<div class="bar"><label><input type="checkbox" id="me" checked> Send to me only</label><span><button class="go" id="all">Send all</button> <button id="x">Close (Esc)</button></span></div></div>
+<div id="list"></div></div>
+<script>
+const $ = id => document.getElementById(id);
+const post = (name, body) => fetch(`https://${GetParentResourceName()}/${name}`, { method: 'POST', body: JSON.stringify(body || {}) });
+const send = key => post('testSend', { key, onlyMe: $('me').checked });
+const shut = () => { $('test').hidden = true; post('testClose'); };
+$('all').onclick = () => send('all');
+$('x').onclick = shut;
+document.addEventListener('keyup', e => { if (e.key === 'Escape' && !$('test').hidden) shut(); });
+function openTest(list) {
+  let group;
+  $('list').replaceChildren();
+  list.forEach(t => {
+    if (t.group !== group) { group = t.group; const h = document.createElement('h3'); h.textContent = group; $('list').append(h); }
+    const row = document.createElement('div'), text = document.createElement('div'), who = document.createElement('small'), b = document.createElement('button');
+    row.className = 'row';
+    text.textContent = [...new Set(t.jobs.map(j => t.titles[j]))].join(' / ');
+    who.textContent = `${t.key}: goes to ${t.jobs.join(' and ')}`;
+    b.textContent = 'Send';
+    b.onclick = () => send(t.key);
+    text.append(who); row.append(text, b); $('list').append(row);
+  });
+  $('test').hidden = false;
+}
+window.addEventListener('message', ({ data: d }) => {
+  if (d.test) return openTest(d.test);
+  const card = $('a'), wasHidden = card.hidden;
+  card.hidden = !d.show;
+  if (!d.show) return;
+  card.classList.toggle('urgent', !!d.urgent);
+  if (wasHidden) { card.classList.remove('in'); void card.offsetWidth; card.classList.add('in'); }
+  $('tag').textContent = d.urgent ? 'Urgent' : 'Dispatch';
+  $('sex').hidden = !d.gender;
+  $('sex').textContent = d.gender || '';
+  $('t').textContent = d.title;
+  $('n').textContent = d.total > 1 ? `${d.index} of ${d.total}` : '';
+  $('m').textContent = d.message || '';
+  $('w').textContent = d.street || 'Unknown location';
+  $('far').textContent = `${d.metres} m`;
+  const units = Array.isArray(d.units) ? d.units : [];
+  $('u').replaceChildren(...(units.length ? [Object.assign(document.createElement('em'), { textContent: 'Responding', style: 'font-style:normal;margin-right:2px' }), ...units.map(n => Object.assign(document.createElement('span'), { textContent: n }))] : []));
+  const k = d.keys || {}, arrow = t => ({ left: '\u2190', right: '\u2192', up: '\u2191', down: '\u2193' })[String(t).toLowerCase().replace(/ arrow$/, '')] || t;
+  $('kr').textContent = k.respond || 'G';
+  $('kp').textContent = arrow(k.prevcall || 'Left arrow');
+  $('kn').textContent = arrow(k.nextcall || 'Right arrow');
+  $('rt').textContent = d.responded ? 'Re-route' : 'Respond';
+  $('st').classList.toggle('on', !!d.responded);
+});
+</script></body></html>

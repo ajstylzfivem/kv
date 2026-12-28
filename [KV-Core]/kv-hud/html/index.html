@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KV HUD</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="mapmask" class="hidden"><div id="mapshape"></div></div>
+
+    <div id="compass" class="hidden">
+        <div id="cwrap">
+            <div id="cview"><div id="cstrip"></div></div>
+            <div id="cmark"></div>
+        </div>
+        <div id="chead"><b></b><span></span></div>
+        <div id="cstreet"><b></b><span></span></div>
+    </div>
+
+    <div id="speedo" class="hidden">
+        <svg id="sbelt" viewBox="0 0 24 24">
+            <circle cx="12" cy="4.6" r="2.4"/>
+            <path d="M8 21v-7a4 4 0 0 1 8 0v7"/>
+            <path d="M8.5 10.2L16 17.4"/>
+        </svg>
+        <b id="sval">0</b>
+        <span id="sunit">MPH</span>
+    </div>
+
+    <div id="hud" class="hidden"></div>
+
+    <div id="editor" class="hidden">
+        <header>
+            <h3>HUD editor</h3>
+            <p>Drag the HUD anywhere on the screen. Changes save automatically.</p>
+        </header>
+        <div id="sections"></div>
+        <footer>
+            <button id="reset" class="btn">Reset to default</button>
+            <button id="done" class="btn primary">Done</button>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+GIGZ JEWEL HEIST POSITIONS
+
+
+[1]
+Prop name: des_jewel_cab4
+Hash: 2158173281
+Position in MLO: X:-3,732255 Y:1,961034 Z:0,4158516
+Rotation in MLO: X:0 Y:0 Z:-1 W:7,450581E-08
+Position in world: X:1646,352 Y:4879,657 Z:41,74054
+Rotation in world: X:0 Y:0 Z:1 W:7,450581E-08
+
+[2]
+Prop name: des_jewel_cab3
+Hash: 2398599434
+Position in MLO: X:-5,252355 Y:0,129068 Z:0,423847
+Rotation in MLO: X:0 Y:0 Z:-1 W:0
+Position in world: X:1647,596 Y:4881,687 Z:41,74854
+Rotation in world: X:0 Y:0 Z:0,07130931 W:0,9974542
+
+[3]
+Prop name: des_jewel_cab2
+Hash: 3816514056
+Position in MLO: X:-5,252195 Y:-0,5218561 Z:0,4238472
+Rotation in MLO: X:0 Y:0 Z:0 W:1
+Position in world: X:1647,504 Y:4882,331 Z:41,74854
+Rotation in world: X:0 Y:0 Z:0,9974542 W:-0,07130931
+
+[4]
+Prop name: des_jewel_cab
+Hash: 484934834
+Position in MLO: X:-6,551162 Y:-0,5221023 Z:0,4238472
+Rotation in MLO: X:0 Y:0 Z:0 W:1
+Position in world: X:1648,789 Y:4882,516 Z:41,74854
+Rotation in world: X:0 Y:0 Z:0,9974542 W:-0,07130931
+
+[5]
+Prop name: des_jewel_cab3
+Hash: 2398599434
+Position in MLO: X:-6,978308 Y:-4,405656 Z:0,423847
+Rotation in MLO: X:0 Y:0 Z:-1 W:0
+Position in world: X:1647,596 Y:4881,687 Z:41,74854
+Rotation in world: X:0 Y:0 Z:0,07130931 W:0,9974542
+
+[6]
+Prop name: des_jewel_cab3
+Hash: 2398599434
+Position in MLO: X:-8,276546 Y:-4,405656 Z:0,423847
+Rotation in MLO: X:0 Y:0 Z:-1 W:0
+Position in world: X:1647,596 Y:4881,687 Z:41,74854
+Rotation in world: X:0 Y:0 Z:0,07130931 W:0,9974542
+

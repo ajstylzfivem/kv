@@ -1,0 +1,34 @@
+<CodeWalkerProject>
+  <Name>New CodeWalker Project</Name>
+  <Version value="1" />
+  <YmapFilenames>
+    <Item>dt1_occl_04.ymap</Item>
+    <Item>hei_dt1_16_strm_0.ymap</Item>
+    <Item>moreo_jw_ymp.ymap</Item>
+  </YmapFilenames>
+  <YtypFilenames>
+    <Item>moreo_jw.ytyp</Item>
+    <Item>moreo_jw_addons.ytyp</Item>
+    <Item>types1.ytyp</Item>
+  </YtypFilenames>
+  <YbnFilenames>
+    <Item>dt1_16_0.ybn</Item>
+    <Item>hi@dt1_16_0.ybn</Item>
+    <Item>moreo_jw_col.ybn</Item>
+  </YbnFilenames>
+  <YndFilenames />
+  <YnvFilenames />
+  <TrainsFilenames />
+  <ScenarioFilenames />
+  <AudioRelFilenames />
+  <YdrFilenames>
+    <Item>dt1_16_build2.ydr</Item>
+    <Item>moreo_jw_door.ydr</Item>
+    <Item>moreo_jw_door_r.ydr</Item>
+    <Item>moreo_jw_mr.ydr</Item>
+    <Item>moreo_jw_shell.ydr</Item>
+  </YdrFilenames>
+  <YddFilenames />
+  <YftFilenames />
+  <YtdFilenames />
+</CodeWalkerProject>

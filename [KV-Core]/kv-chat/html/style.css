@@ -1,0 +1,80 @@
+:root {
+    --panel: rgba(17, 19, 25, 0.84);
+    --panel-solid: rgba(17, 19, 25, 0.96);
+    --edge: rgba(255, 255, 255, 0.1);
+    --text: #f3f5f9;
+    --muted: #a9b0bf;
+    --accent: #4da3ff;
+    --discord: #7c8cf8;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; color: var(--text); }
+.hidden { display: none !important; }
+button { font-family: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+
+/* ---------- chat column ---------- */
+#chat { position: fixed; top: 24px; left: 24px; width: min(460px, 44vw); display: flex; flex-direction: column; gap: 8px; z-index: 5; }
+
+#log { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; max-height: 60vh; overflow: hidden; }
+#chat.open #log { overflow-y: auto; max-height: 42vh; padding-right: 4px; align-items: stretch; }
+#log::-webkit-scrollbar { width: 6px; }
+#log::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 6px; }
+
+.msg { display: flex; align-items: stretch; max-width: 100%; background: var(--panel); border-radius: 8px; overflow: hidden; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4); transition: opacity 0.4s ease; }
+.msg .bar { flex: none; width: 3px; background: var(--accent); }
+.msg .body { padding: 6px 10px; font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); }
+.msg .author { font-weight: 700; }
+
+.msg.fading { opacity: 0; }
+#chat:not(.open) .msg.gone { display: none; }
+#chat.open .msg.fading { opacity: 1; }
+
+/* Discord prompt */
+.msg.discord .bar { background: var(--discord); }
+.msg.discord .body { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; }
+.dtitle { font-weight: 700; font-size: 14.5px; }
+.dtext { color: var(--muted); font-size: 13px; }
+.dlink { margin-top: 2px; font-weight: 700; color: var(--discord); font-size: 14px; user-select: text; }
+.dhint { display: none; margin-left: 8px; font-weight: 600; font-size: 11.5px; color: var(--muted); }
+#chat.open .msg.discord { cursor: pointer; }
+#chat.open .msg.discord:hover .dlink { text-decoration: underline; }
+#chat.open .dhint { display: inline; }
+
+/* ---------- input ---------- */
+#bar { display: none; gap: 8px; }
+#chat.open #bar { display: flex; }
+#input { flex: 1; min-width: 0; height: 42px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--edge); background: var(--panel-solid); color: var(--text); font: 600 14.5px 'Segoe UI', Arial, sans-serif; outline: none; caret-color: var(--accent); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); }
+#input:focus { border-color: rgba(77, 163, 255, 0.6); }
+#emojibtn { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--edge); background: var(--panel-solid); color: var(--muted); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); transition: color 0.15s, border-color 0.15s; }
+#emojibtn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#emojibtn:hover, #emojibtn.on { color: var(--accent); border-color: rgba(77, 163, 255, 0.6); }
+
+/* ---------- suggestions ---------- */
+#suggest { background: var(--panel-solid); border: 1px solid var(--edge); border-radius: 10px; padding: 4px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); }
+.srow { padding: 6px 10px; border-radius: 7px; font-size: 13px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.srow.sel { background: rgba(77, 163, 255, 0.14); }
+.srow b { color: var(--accent); }
+.srow .sparams { color: var(--text); }
+.srow .shelp { color: var(--muted); }
+.sparam { width: 100%; padding-left: 4px; color: var(--muted); font-size: 12.5px; }
+.sparam i { font-style: normal; color: var(--text); font-weight: 600; margin-right: 6px; }
+
+/* ---------- emoji picker ---------- */
+#picker { width: 340px; background: var(--panel-solid); border: 1px solid var(--edge); border-radius: 12px; padding: 10px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55); }
+#ptabs { display: flex; gap: 4px; margin-bottom: 8px; }
+.ptab { padding: 5px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.ptab:hover { color: var(--text); }
+.ptab.on { background: rgba(77, 163, 255, 0.16); color: var(--accent); }
+#pgrid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; }
+.pe { height: 38px; border-radius: 8px; font-size: 23px; line-height: 1; font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; transition: background 0.12s, transform 0.12s; }
+.pe:hover { background: rgba(255, 255, 255, 0.1); transform: scale(1.18); }
+
+/* ---------- emoji above heads ---------- */
+#emojis { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+.eb { position: absolute; padding-bottom: 9px; transform-origin: 50% 100%; will-change: transform, left, top; }
+.bub { position: relative; padding: 4px 10px 5px; border-radius: 16px; background: rgba(17, 19, 25, 0.82); border: 1px solid rgba(255, 255, 255, 0.16); box-shadow: 0 5px 16px rgba(0, 0, 0, 0.5); font: 32px/1.15 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; }
+.bub::after { content: ''; position: absolute; left: 50%; bottom: -6px; width: 10px; height: 10px; background: rgba(17, 19, 25, 0.82); border-right: 1px solid rgba(255, 255, 255, 0.16); border-bottom: 1px solid rgba(255, 255, 255, 0.16); transform: translateX(-50%) rotate(45deg); }
+.bub.pop { animation: pop 0.32s cubic-bezier(0.2, 1.5, 0.4, 1); transform-origin: 50% 100%; }
+@keyframes pop { from { transform: scale(0.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .bub.pop { animation: none; } }

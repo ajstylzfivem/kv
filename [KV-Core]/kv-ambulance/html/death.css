@@ -1,0 +1,31 @@
+/* Death screen */
+#death { position: fixed; inset: 0; z-index: 50; pointer-events: none; transition: opacity .6s ease; }
+#death.hidden { display: none; }
+#death .d-vignette {
+    position: absolute; inset: 0;
+    background:
+        radial-gradient(ellipse at center, rgba(40, 0, 0, 0.25) 0%, rgba(20, 0, 0, 0.72) 62%, rgba(0, 0, 0, 0.93) 100%);
+}
+#death .d-box {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: min(520px, 90vw); text-align: center;
+}
+.d-cross { font-size: 34px; font-weight: 700; color: #e0384a; line-height: 1; margin-bottom: 6px; text-shadow: 0 0 18px rgba(224, 56, 74, .6); }
+.d-title { font-size: 58px; letter-spacing: 8px; font-weight: 800; color: #f5f6f8; text-shadow: 0 2px 24px rgba(224, 56, 74, .55); }
+.d-sub { margin-top: 8px; font-size: 16px; color: var(--muted, #a9b0bf); }
+.d-call {
+    margin: 26px auto 0; display: inline-flex; align-items: center; gap: 12px;
+    padding: 10px 16px; border-radius: 12px;
+    background: rgba(17, 19, 25, .78); border: 1px solid rgba(255, 255, 255, .10);
+    font-size: 15px;
+}
+.d-cmd { font-weight: 800; font-size: 20px; color: #fff; background: #c8283a; padding: 3px 12px; border-radius: 8px; letter-spacing: 1px; }
+.d-alerted { margin-top: 12px; font-size: 14px; color: #5fd68a; font-weight: 600; }
+.d-alerted.hidden, .d-respawn.hidden { display: none; }
+.d-phase { margin: 28px auto 0; width: min(360px, 80vw); }
+.d-row { display: flex; justify-content: space-between; font-size: 14px; color: #d6dae3; margin-bottom: 8px; }
+#d-time { font-variant-numeric: tabular-nums; font-weight: 700; color: #fff; }
+.d-track { height: 6px; border-radius: 4px; background: rgba(255, 255, 255, .14); overflow: hidden; }
+#d-fill { height: 100%; width: 100%; background: #e0384a; transition: width .9s linear; }
+.d-respawn { margin-top: 24px; font-size: 16px; color: #fff; }
+.d-key { display: inline-block; min-width: 28px; padding: 3px 9px; margin-right: 6px; border-radius: 6px; background: #fff; color: #111; font-weight: 800; }

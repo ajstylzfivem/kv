@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>kv-mechanic</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="extra.css">
+    <link rel="stylesheet" href="boss.css">
+    <link rel="stylesheet" href="service.css">
+</head>
+<body>
+<div id="app" class="hidden">
+    <div id="scrim"></div>
+
+    <section id="panel">
+        <header>
+            <div class="vehline"><span id="veh">Vehicle</span><span id="plate" class="plate">PLATE</span></div>
+            <div id="tabs" class="hidden"></div>
+            <div id="crumbs"></div>
+            <h1 id="title">Vehicle mods</h1>
+            <p id="sub"></p>
+            <button id="pill" type="button" title="Open receipts (Tab)"><span id="pill-label">Receipts</span><b id="pill-total"></b></button>
+        </header>
+
+        <div id="list"></div>
+
+        <div id="info" class="hidden">
+            <div class="card"><small>On the car</small><b id="i-car">-</b></div>
+            <div class="card"><small>Highlighted</small><b id="i-sel">-</b></div>
+            <div class="card"><small>In receipt</small><b id="i-ord">-</b></div>
+        </div>
+
+        <div id="msg"></div>
+        <footer id="hints"></footer>
+    </section>
+</div>
+<div id="till" class="hidden">
+    <div id="till-scrim"></div>
+    <section id="till-panel">
+        <header id="till-head">
+            <div><h1 id="till-title">Till</h1><p id="till-sub">Put a mods receipt in the stash to see the price</p></div>
+            <button id="till-x" type="button" title="Close (Esc)">&times;</button>
+        </header>
+
+        <nav id="till-tabs" class="hidden">
+            <button id="tab-bill" type="button" class="ttab on">Till</button>
+            <button id="tab-disc" type="button" class="ttab">Discounts<em id="tab-disc-badge" class="hidden"></em></button>
+        </nav>
+
+        <div id="till-body">
+            <aside id="till-left">
+                <small class="cap" id="slot-cap">Receipt on the till</small>
+                <div id="slot" class="slot">
+                    <div id="slot-empty"><span class="slot-ico">&#9113;</span><b>No receipt</b><small id="slot-note">Mods receipts only</small></div>
+                    <div id="slot-card" class="hidden"></div>
+                </div>
+                <button id="stash-open" type="button" class="primary">Open receipt stash</button>
+                <button id="slot-clear" type="button" class="ghost hidden">Take receipt back</button>
+                <button id="cans-load" type="button" class="primary hidden">Add spray cans</button>
+                <button id="cans-get" type="button" class="ghost hidden">Get empty cans</button>
+                <button id="cans-collect" type="button" class="primary hidden">Collect spray cans</button>
+                <p class="howto" id="howto">Open the stash, drag a <b>mods receipt</b> in from your inventory, then close the inventory. It shows up here.</p>
+            </aside>
+
+            <main id="till-right">
+                <div id="stage" class="hidden" data-stage="ready">
+                    <div class="stage-top"><b id="stage-name">READY TO PROCESS</b><span id="stage-note"></span></div>
+                    <div class="stage-track"><div id="stage-fill"></div></div>
+                </div>
+                <div id="st-warn" class="hidden"></div>
+
+                <div id="screen">
+                    <small>Total due</small>
+                    <b id="screen-total">&pound;0</b>
+                    <span id="screen-sub">No receipt on the till</span>
+                </div>
+
+                <div id="bill"></div>
+
+                <div id="disc" class="hidden">
+                    <div id="disc-note" class="hidden"></div>
+                    <div id="disc-body">
+                        <div id="disc-named-wrap" class="dgroup hidden">
+                            <small class="cap">Saved discounts</small>
+                            <div id="disc-named"></div>
+                        </div>
+                        <div id="disc-chips-wrap" class="dgroup">
+                            <small class="cap">Quick discounts</small>
+                            <div id="disc-chips"></div>
+                        </div>
+                        <div id="disc-custom-wrap" class="dgroup">
+                            <small class="cap">Custom</small>
+                            <div id="disc-custom">
+                                <label id="dc-pct-wrap"><input id="dc-pct" type="number" min="1" step="1" placeholder="Custom"><i>%</i></label>
+                                <label id="dc-flat-wrap"><i id="dc-cur">&pound;</i><input id="dc-flat" type="number" min="1" step="1" placeholder="Amount off"></label>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="disc-now">
+                        <span id="disc-now-text">No discount applied</span>
+                        <button id="dc-clear" type="button" class="ghost">Clear</button>
+                    </div>
+                </div>
+
+                <div id="cust">
+                    <small class="cap">Customer</small>
+                    <label id="cust-wrap"><i>ID</i><input id="cust-id" type="number" min="1" step="1" placeholder="Player ID"></label>
+                </div>
+
+                <button id="pay" type="button" disabled>Charge customer</button>
+                <div id="till-msg"></div>
+            </main>
+        </div>
+    </section>
+</div>
+<div id="bag" class="hidden">
+    <div id="bag-scrim"></div>
+    <section id="bag-panel">
+        <header class="x-head">
+            <div><h1>Mechanic bag</h1><p id="bag-sub">One spray can per colour on the receipt</p></div>
+            <button id="bag-x" class="x-close" type="button" title="Close (Esc)">&times;</button>
+        </header>
+        <div id="bag-list"></div>
+        <div id="bag-msg"></div>
+    </section>
+</div>
+<div id="admin" class="hidden">
+    <div id="adm-scrim"></div>
+    <section id="adm-panel">
+        <header class="x-head">
+            <div><h1>Mechanic admin</h1><p>Create shops, set the jobs that work there and place every location. Stand where you want it, then press <b>+ Add</b>.</p></div>
+            <button id="adm-x" class="x-close" type="button" title="Close (Esc)">&times;</button>
+        </header>
+        <div id="adm-body">
+            <aside id="adm-shops">
+                <small class="cap">Shops</small>
+                <div id="adm-shoplist"></div>
+                <div id="adm-new">
+                    <small class="cap">New shop</small>
+                    <input id="adm-new-name" type="text" maxlength="60" placeholder="Shop name">
+                    <input id="adm-new-jobs" type="text" maxlength="120" placeholder="Job(s), e.g. mechanic">
+                    <button id="adm-create" type="button" class="primary">Create shop</button>
+                </div>
+            </aside>
+            <main id="adm-main"></main>
+        </div>
+        <div id="adm-msg"></div>
+    </section>
+</div>
+<div id="progress" class="hidden">
+    <div class="pg-top"><span id="pg-label">Repairing vehicle</span><b id="pg-pct">0%</b></div>
+    <div class="pg-track"><div id="pg-fill"></div></div>
+    <small id="pg-hint">Backspace to cancel</small>
+</div>
+<script src="script.js"></script>
+<script src="extra.js"></script>
+<script src="boss.js"></script>
+<script src="service.js"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>kv-notify</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="notify-container"></div>
+
+    <div id="alert" aria-hidden="true">
+        <div class="abox">!</div>
+    </div>
+
+    <div id="prompt">
+        <div class="prompt-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/>
+                <path d="M10 20a2 2 0 0 0 4 0"/>
+            </svg>
+            <span class="dot"></span>
+        </div>
+        <span class="keycap" id="prompt-key">E</span>
+        <span class="prompt-text" id="prompt-text"></span>
+    </div>
+
+    <div id="center-prompt" aria-hidden="true"><div class="ctext"><span id="center-text"></span><span id="center-sub"></span><div id="center-opts"></div></div></div>
+
+    <script src="script.js"></script>
+</body>
+</html>

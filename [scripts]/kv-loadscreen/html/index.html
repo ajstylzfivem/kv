@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Loading</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<video id="video" autoplay muted loop playsinline></video>
+<div id="shade"></div>
+
+<main>
+    <div id="badge">UK</div>
+    <img id="logo" alt="Server logo" hidden>
+    <h1>Loading <span id="name"></span></h1>
+    <div id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i id="fill"></i></div>
+    <p id="pct">0%</p>
+</main>
+
+<div id="sound">
+    <button id="mute" type="button">Mute</button>
+    <input id="volume" type="range" min="0" max="1" step="0.01" aria-label="Music volume">
+</div>
+
+<audio id="music" loop></audio>
+<script src="config.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

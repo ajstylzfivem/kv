@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>kv-vangelico</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+    <aside id="side" class="hidden">
+        <header>
+            <div class="tag" id="tag">SECURITY</div>
+            <h1 id="title">PANEL</h1>
+            <p id="sub"></p>
+        </header>
+
+        <div class="stats">
+            <div class="stat"><span>ROUND</span><b id="round">1/3</b></div>
+            <div class="stat"><span>TIME</span><b id="time">--</b></div>
+            <div class="stat"><span>LIVES</span><b id="lives"></b></div>
+        </div>
+        <div class="bar"><i id="timebar"></i></div>
+
+        <!-- hacking game -->
+        <section id="hackgame">
+            <div id="status" class="status">LOADING...</div>
+            <div id="grid"></div>
+        </section>
+
+        <!-- drill game -->
+        <section id="drillgame" class="hidden">
+            <div class="gauges">
+                <div class="gauge"><span>DRILL</span><div class="vbar"><i id="progbar"></i></div><b id="progval">0%</b></div>
+                <div class="gauge"><span>HEAT</span><div class="vbar heat"><i id="heatbar"></i></div><b id="heatval">0%</b></div>
+            </div>
+            <button id="holdbtn">HOLD TO DRILL</button>
+            <div id="drillstatus" class="status">Hold the button or SPACE</div>
+        </section>
+
+        <footer>ESC to abort</footer>
+    </aside>
+    <!-- progress bar (bottom centre, no focus): grabbing / cutting / emptying a till -->
+    <div id="grab" class="hidden t-glass">
+        <div class="g-top">
+            <span class="g-ico">&#9670;</span>
+            <span id="g-label">GRABBING JEWELRY</span>
+            <b id="g-pct">0%</b>
+        </div>
+        <div class="g-bar"><i id="g-fill"></i><u></u></div>
+        <div class="g-foot"><span>Stay close &middot; X to stop</span><b id="g-time">30s</b></div>
+    </div>
+
+    <!-- haul card: what you just took -->
+    <div id="haul" class="hidden">
+        <div class="h-head"><span id="h-title">YOUR HAUL</span><b id="h-count"></b></div>
+        <ul id="h-list"></ul>
+    </div>
+
+    <!-- big store banner -->
+    <div id="banner" class="hidden">
+        <i></i><div class="b-top" id="b-top"></div><div class="b-main" id="b-main"></div><i></i>
+    </div>
+
+    <!-- admin setup menu (one tab per store) -->
+    <div id="admin" class="hidden">
+        <div class="a-win">
+            <nav id="a-rail"></nav>
+            <main id="a-main"></main>
+        </div>
+    </div>
+
+    <!-- weapon registration HUD (no focus, the game keeps running) -->
+    <div id="a-hud" class="hidden"></div>
+
+    <script src="script.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>

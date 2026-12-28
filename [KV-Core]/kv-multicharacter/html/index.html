@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>kv-multicharacter</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="app" class="hidden">
+    <div id="scrim"></div>
+    <div id="stage"></div>
+
+    <div id="brand">
+        <div class="roundel">KV</div>
+        <div class="brand-text"><strong id="serverName">KV Roleplay</strong><span>Leathrow Airport</span></div>
+    </div>
+
+    <section id="select" class="panel">
+        <div class="head">
+            <h1>Who’s flying today?</h1>
+            <p id="seatCount"></p>
+        </div>
+        <div id="passes"></div>
+        <div id="actions"></div>
+    </section>
+
+    <section id="create" class="panel hidden">
+        <button class="back" id="backBtn" type="button">‹ Passengers</button>
+        <div class="head">
+            <h1 id="stepTitle">Passport</h1>
+            <p id="stepSub"></p>
+        </div>
+        <div class="path" id="path"></div>
+        <div class="step-body" id="stepBody"></div>
+        <div class="error" id="formError"></div>
+        <div class="nav">
+            <button class="btn ghost" id="prevBtn" type="button">Back</button>
+            <button class="btn primary" id="nextBtn" type="button">Next</button>
+        </div>
+    </section>
+</div>
+
+<div id="cine">
+    <div class="bar top"></div>
+    <div class="bar bottom"></div>
+
+    <div id="cabin">
+        <div class="window"><div class="shade"></div></div>
+        <div class="flightinfo">
+            <div class="fnum">KV 214</div>
+            <div class="route">ALiberty City to Leathrow</div>
+            <div class="readouts">
+                <div><b id="alt">0</b><span>ft</span></div>
+                <div><b id="spd">0</b><span>kt</span></div>
+            </div>
+            <div class="belt">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.2"/><path d="M12 8v6M6 12h12M8 21l4-7 4 7"/></svg>
+                Fasten seat belt
+            </div>
+        </div>
+        <div id="subtitle"></div>
+    </div>
+
+    <div id="loading">
+        <h3>Loading UKRP</h3>
+        <p id="stageText">Streaming terrain</p>
+        <div id="lights"></div>
+        <b id="pct">0%</b>
+    </div>
+
+    <div id="welcome"><h2></h2><p></p></div>
+    <div id="flash"></div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

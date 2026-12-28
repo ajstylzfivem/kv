@@ -1,0 +1,19 @@
+#svc { z-index: 20; position: fixed; inset: 0; display: flex; align-items: center; justify-content: flex-end; padding-right: 40px; }
+#svc section { width: 440px; max-height: 92vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 18px; background: rgba(12, 17, 27, 0.95); border: 1px solid var(--line); border-radius: 16px; }
+#svc header { position: relative; }
+#svc header p { color: var(--muted); }
+#svc .x { position: absolute; top: 0; right: 0; background: none; border: 0; color: #fff; font-size: 24px; cursor: pointer; }
+#svc .part { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; --c: var(--green); flex-shrink: 0; }
+#svc .part.warn { --c: var(--amber); }
+#svc .part.bad { --c: var(--red); }
+#svc em { font-style: normal; font-weight: 700; color: var(--c); }
+#svc .bar { grid-column: 1 / -1; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+#svc .bar i { display: block; height: 100%; background: var(--c); }
+#svc .mats { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; color: var(--muted); }
+#svc .mats .short { color: var(--red); }
+#svc .go { align-self: end; padding: 6px 14px; border: 0; border-radius: 8px; background: var(--amber); color: var(--amber-ink); font-weight: 700; cursor: pointer; }
+#svc .go:disabled { opacity: 0.4; cursor: default; }
+/* just left of the speedometer: raise "right" to move it further left, "bottom" to move it up */
+#svclight { position: fixed; right: calc(50% + 69px); bottom: 61px; width: 44px; height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: 9px; background: rgba(12, 17, 27, 0.9); border: 2px solid var(--amber); color: var(--amber); font-weight: 700; font-size: 10px; pointer-events: none; }
+#svclight svg { width: 22px; height: 22px; }
+#svclight.bad { border-color: var(--red); color: var(--red); }

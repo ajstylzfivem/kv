@@ -1,0 +1,123 @@
+#boss { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(6, 10, 18, .62); color: #fff; font-family: var(--sans); }
+#boss section {
+    width: min(880px, 95vw); height: min(700px, 90vh); display: flex; flex-direction: column; gap: 12px; padding: 20px 20px 16px; position: relative;
+    background: rgba(12, 17, 27, .96); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 24px 60px rgba(0, 0, 0, .55);
+}
+#boss header { display: flex; align-items: center; gap: 10px; }
+#boss .ttl { flex: 1; }
+#boss h1 { font-size: 24px; font-weight: 700; letter-spacing: -.01em; }
+#boss .ttl p { font-size: 12px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; margin-top: 2px; }
+
+#boss .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+#boss .stat { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 12px; background: rgba(255, 255, 255, .05); border: 1px solid var(--line); }
+#boss .stat b { font-family: var(--mono); font-size: 20px; color: var(--amber); }
+#boss .stat span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+
+#boss nav { display: flex; align-items: center; gap: 8px; }
+#boss .search { margin-left: auto; width: 190px; }
+#boss .tab.on { background: var(--amber); color: var(--amber-ink); border-color: var(--amber); font-weight: 700; }
+
+#boss button, #boss input, #boss select {
+    height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line); background: rgba(255, 255, 255, .06);
+    color: #e8eef7; font: inherit; font-size: 13px; user-select: text; outline: none; transition: .15s;
+}
+#boss input:focus, #boss select:focus { border-color: var(--amber); }
+#boss select option { background: #0f1420; }
+#boss button { cursor: pointer; user-select: none; }
+#boss button:hover:not(:disabled) { background: rgba(255, 255, 255, .12); }
+#boss button:disabled { opacity: .4; cursor: default; }
+#boss .x { width: 34px; padding: 0; font-size: 18px; }
+#boss .go { background: var(--amber); color: var(--amber-ink); border-color: var(--amber); font-weight: 700; }
+#boss .go:hover:not(:disabled) { background: #ffc24d; }
+#boss .bad { color: var(--red); }
+#boss .bad.sure { background: var(--red); color: #1a0505; border-color: var(--red); font-weight: 700; }
+#boss input[type=number] { width: 120px; } #boss input.sm { width: 80px; }
+#boss input[type=checkbox] { height: auto; width: auto; accent-color: var(--amber); }
+#boss .chk { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--muted); }
+
+#boss .bb { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 6px; }
+#boss .bb::-webkit-scrollbar { width: 6px; } #boss .bb::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .15); border-radius: 9px; }
+#boss .card { padding: 12px 14px; border-radius: 12px; background: rgba(255, 255, 255, .04); border: 1px solid var(--line); }
+#boss .card h2, #boss h2.grp { font-size: 11px; color: var(--amber); text-transform: uppercase; letter-spacing: .1em; font-weight: 600; }
+#boss h2.grp { margin: 10px 0 0; }
+#boss .hire { display: flex; flex-direction: column; gap: 8px; }
+#boss .line { display: flex; gap: 8px; align-items: center; }
+#boss .line input[type=text] { flex: 1; }
+#boss .line select { flex: 1; }
+
+#boss .person { display: flex; align-items: center; gap: 12px; }
+#boss .who { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; }
+#boss .av { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px; color: var(--amber); background: rgba(255, 178, 31, .12); border: 1px solid rgba(255, 178, 31, .3); }
+#boss .info { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+#boss .nm { display: flex; align-items: center; gap: 8px; }
+#boss .nm b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#boss .nm em { font-style: normal; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; padding: 1px 7px; border-radius: 99px; color: var(--green); background: rgba(74, 222, 128, .14); }
+#boss .sub { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+#boss .dot { width: 7px; height: 7px; border-radius: 50%; background: #566176; } #boss .dot.on { background: var(--green); box-shadow: 0 0 8px var(--green); }
+#boss .badge { flex: none; font-size: 12px; font-weight: 600; padding: 4px 11px; border-radius: 99px; color: #d6deea; background: rgba(255, 255, 255, .09); border: 1px solid var(--line); }
+#boss .badge.boss { color: #c4b5fd; background: rgba(167, 139, 250, .16); border-color: rgba(167, 139, 250, .4); }
+#boss .badge.none { color: var(--muted); font-weight: 500; }
+#boss .act { flex: none; display: flex; align-items: center; gap: 8px; }
+#boss .act select { width: 130px; }
+#boss .hint { font-size: 11px; color: var(--muted); max-width: 170px; text-align: right; }
+
+#boss .price { gap: 10px; }
+#boss .pl { flex: 1; font-size: 13px; font-weight: 500; text-transform: capitalize; }
+#boss .money { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+#boss .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 28px 0; }
+
+#boss .toast { position: absolute; left: 50%; bottom: 18px; transform: translate(-50%, 12px); opacity: 0; pointer-events: none; transition: .2s;
+    padding: 8px 16px; border-radius: 99px; font-size: 13px; font-weight: 600; color: #052e16; background: var(--green); box-shadow: 0 8px 24px rgba(0, 0, 0, .5); }
+#boss .toast.show { opacity: 1; transform: translate(-50%, 0); }
+#boss .toast.bad { color: #2b0707; background: var(--red); }
+
+/* prices tab */
+#boss .bb.prices { flex-direction: row; overflow: hidden; gap: 14px; padding-right: 0; }
+#boss .rail { flex: none; width: 176px; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
+#boss .rg { display: flex; align-items: center; justify-content: space-between; height: 38px; text-align: left; }
+#boss .rg em { font-style: normal; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+#boss .rg.on { background: var(--amber); color: var(--amber-ink); border-color: var(--amber); font-weight: 700; }
+#boss .rg.on em { color: var(--amber-ink); }
+#boss .plist { flex: 1; min-width: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 6px; }
+#boss .plist::-webkit-scrollbar { width: 6px; } #boss .plist::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .15); border-radius: 9px; }
+#boss .bulk { display: flex; align-items: center; gap: 12px; border-style: dashed; }
+#boss .bulk .info { flex: 1; } #boss .bulk b { font-size: 13px; }
+#boss .pc { color: var(--muted); }
+#boss .pcard { display: flex; flex-direction: column; gap: 8px; }
+#boss .ph { display: flex; align-items: center; gap: 8px; }
+#boss .ph b { font-size: 14px; }
+#boss .tag { font-style: normal; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; padding: 1px 8px; border-radius: 99px; color: var(--muted); background: rgba(255, 255, 255, .07); }
+#boss .tag.mod { color: var(--amber); background: rgba(255, 178, 31, .14); }
+#boss .prow { display: flex; align-items: flex-end; gap: 12px; }
+#boss .pf { flex: 1; display: flex; gap: 14px; flex-wrap: wrap; }
+#boss .fld { display: flex; flex-direction: column; gap: 4px; }
+#boss .fld > span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+#boss .pcard .money input { width: 118px; }
+
+/* discounts tab */
+#boss .dsec { display: flex; flex-direction: column; gap: 10px; }
+#boss .dsec > .sub { margin-top: -4px; }
+#boss .jlist { display: flex; flex-direction: column; gap: 6px; }
+#boss .jrow { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, .04); }
+#boss .jrow b { flex: 1; font-size: 13px; text-transform: capitalize; }
+#boss .jrow .ex { width: 190px; font-family: var(--mono); color: var(--green); font-size: 12px; text-align: right; }
+#boss .jrow input[type=number], #boss .money input.sm, #boss .tog input[type=number] { width: 84px; }
+#boss .empty.small { padding: 10px 0; }
+#boss .addrow { padding-top: 4px; border-top: 1px dashed var(--line); }
+#boss .addrow input[type=text] { flex: 1; }
+#boss .sugg { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#boss .chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+#boss .chip { height: 28px; padding: 0 10px; border-radius: 99px; font-size: 12px; }
+#boss .chips.big .chip { height: 32px; font-size: 13px; font-weight: 600; }
+#boss .chip.pre { display: inline-flex; align-items: center; gap: 6px; padding: 0 4px 0 12px; color: var(--amber); background: rgba(255, 178, 31, .12); border: 1px solid rgba(255, 178, 31, .35); }
+#boss .chip.pre .cx { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .1); color: #fff; font-size: 13px; line-height: 1; }
+#boss .tog { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 0; border-top: 1px solid var(--line); cursor: default; }
+#boss .tog.col { flex-direction: column; align-items: stretch; gap: 10px; }
+#boss .tog .info b { font-size: 13px; }
+#boss input.switch { appearance: none; -webkit-appearance: none; flex: none; width: 42px; height: 24px; padding: 0; border-radius: 99px; position: relative; cursor: pointer; background: rgba(255, 255, 255, .12); }
+#boss input.switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #cfd8e6; transition: .15s; }
+#boss input.switch:checked { background: var(--amber); border-color: var(--amber); }
+#boss input.switch:checked::after { left: 20px; background: var(--amber-ink); }
+#boss .dfoot { position: sticky; bottom: 0; display: flex; align-items: center; gap: 8px; padding: 10px 0 2px; margin-top: auto; background: linear-gradient(0deg, rgba(12, 17, 27, 1) 70%, rgba(12, 17, 27, 0)); }
+#boss .dfoot .grow { flex: 1; }
+#boss .jrow b.plain { text-transform: none; }

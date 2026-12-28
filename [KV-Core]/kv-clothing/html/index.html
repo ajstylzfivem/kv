@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>kv-clothing</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="app" class="hidden">
+    <div id="scrim"></div>
+    <div id="stage"></div>
+
+    <section id="menu">
+        <header>
+            <h1 id="title">Clothing</h1>
+            <p id="sub"></p>
+        </header>
+        <nav id="cats"></nav>
+        <div id="controls"></div>
+        <div class="error" id="err"></div>
+        <footer>
+            <button class="btn ghost" id="cancelBtn" type="button">Cancel</button>
+            <button class="btn primary" id="saveBtn" type="button">Save</button>
+        </footer>
+    </section>
+
+    <aside id="side">
+        <h2>Rotate</h2>
+        <div class="sidebtns" id="turns"></div>
+        <h2>Poses</h2>
+        <div class="sidebtns" id="poses"></div>
+    </aside>
+
+    <div id="cams">
+        <div class="pills" id="pills"></div>
+        <p>Drag to turn around. Scroll to zoom.</p>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
