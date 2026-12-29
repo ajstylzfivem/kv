@@ -97,8 +97,6 @@ local LIGHTS = {}
 local function add(x, y, z, r, g, b, range, power)
     LIGHTS[#LIGHTS + 1] = { at(x, y, z), r, g, b, range, power }
 end
-for _, x in ipairs({ 18.0, 24.0, 30.0, 62.0, 68.0, 74.0 }) do add(x, -1.3, 3.6, 255, 225, 180, 4.5, 2.0) end
-for _, x in ipairs({ 36.0, 46.0, 56.0 }) do add(x, -2.6, 3.2, 255, 225, 180, 5.5, 2.5) end
 for _, x in ipairs({ 34.0, 40.0, 46.0, 52.0, 58.0 }) do add(x, -2.6, 6.0, 40, 90, 255, 4.0, 2.0) end
 add(46.0, 29.5, 12.0, 255, 30, 30, 3.0, 3.0)   -- mast beacon
 
@@ -119,21 +117,29 @@ CreateThread(function()
 end)
 
 -- Side door on the right of the building (press E)
-local SIDE_DOOR = at(76.25, 30.65, 1.02)
+local SIDE_DOOR = at(76.25, 30.65, 1.15)
 local SIDE_CENTRE = at(76.25, 30.0, 1.0)
 local sideDoor
+
+-- Same model as the front entrance, narrowed from 1.5 m to fit this 1.3 m doorway
+local function setSideDoor(heading)
+    local r = math.rad(heading)
+    local s, c, w = math.sin(r), math.cos(r), 1.3 / 1.5
+    SetEntityMatrix(sideDoor, -s, c, 0.0, c * w, s * w, 0.0, 0.0, 0.0, 1.0, SIDE_DOOR.x, SIDE_DOOR.y, SIDE_DOOR.z)
+end
+
 
 CreateThread(function()
     while true do
         if #(GetEntityCoords(PlayerPedId()) - SIDE_DOOR) < 80.0 and (not sideDoor or not DoesEntityExist(sideDoor)) then
-            local model = `kv_hq_firedoor`
+            local model = `kv_hq_maindoor`
             RequestModel(model)
             local timeout = GetGameTimer() + 5000
             while not HasModelLoaded(model) and GetGameTimer() < timeout do Wait(0) end
             if HasModelLoaded(model) then
                 sideDoor = CreateObjectNoOffset(model, SIDE_DOOR.x, SIDE_DOOR.y, SIDE_DOOR.z, false, false, false)
-                SetEntityHeading(sideDoor, GlobalState.kvSideDoor and 180.0 or 90.0)
                 FreezeEntityPosition(sideDoor, true)
+                setSideDoor(GlobalState.kvSideDoor and 180.0 or 90.0)
                 SetModelAsNoLongerNeeded(model)
             end
         end
@@ -162,7 +168,7 @@ CreateThread(function()
         if sideDoor and DoesEntityExist(sideDoor) and angle ~= target then
             local step = 180.0 * GetFrameTime()
             angle = angle < target and math.min(angle + step, target) or math.max(angle - step, target)
-            SetEntityHeading(sideDoor, 90.0 + angle) -- opens outwards
+            setSideDoor(90.0 + angle) -- opens outwards
             Wait(0)
         else
             Wait(100)
