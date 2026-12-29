@@ -93,6 +93,7 @@ end
 
 RegisterNetEvent('kv_hqprops:request', function()
     TriggerClientEvent('kv_hqprops:all', source, list())
+    TriggerClientEvent('kv_hqprops:allowed', source, allowed(source))
 end)
 
 RegisterNetEvent('kv_hqprops:open', function()
