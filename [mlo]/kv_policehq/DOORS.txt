@@ -1,0 +1,44 @@
+Doors in the eight-sided layout (model, x, y, z, heading, room).
+
+kv_hq_maindoor  -3852.52 10.18 31.15 0  front entrance
+kv_hq_maindoor  -3855.49 10.18 31.15 180  front entrance
+
+Second floor (all kv_hq_firedoor, z 35.32)
+kv_hq_firedoor  -3868.34 45.84  0   Kit store
+kv_hq_firedoor  -3852.27 45.84  0   Stairwell
+kv_hq_firedoor  -3847.57 45.84  0   Conference room
+kv_hq_firedoor  -3846.57 41.99  0   Briefing Room 2
+kv_hq_firedoor  -3838.72 41.99  0   Incident room
+kv_hq_firedoor  -3855.91 17.57  90  Toilets female
+kv_hq_firedoor  -3855.91 27.39  90  Training room (west)
+kv_hq_firedoor  -3855.91 37.44  90  Firearms office
+kv_hq_firedoor  -3852.03 16.57  90  First floor kitchen
+kv_hq_firedoor  -3866.72 41.27  90  Shooting range
+kv_hq_firedoor  -3871.38 24.09  0   Taser store
+kv_hq_firedoor  -3873.15 21.46  0   Rest room
+kv_hq_firedoor  -3864.92 21.46  0   Toilets male
+kv_hq_firedoor  -3846.57 30.80  0   Training room (east)
+kv_hq_firedoor  -3836.95 30.80  0   Quiet room
+
+The ground floor door at -3852.27 45.29, previously Shooting range, is now Stairs.
+
+Ground floor (hallway layout)
+kv_hq_firedoor  -3871.84 28.84 31.02 0
+kv_hq_firedoor  -3855.97 14.94 31.02 90
+kv_hq_firedoor  -3861.32 28.84 31.02 0
+kv_hq_firedoor  -3852.01 14.94 31.02 90
+kv_hq_firedoor  -3846.00 28.84 31.02 0
+kv_hq_firedoor  -3855.97 44.29 31.02 90
+kv_hq_firedoor  -3835.57 28.84 31.02 0
+kv_hq_firedoor  -3852.01 44.29 31.02 90
+kv_hq_firedoor  -3871.84 31.19 31.02 0
+kv_hq_firedoor  -3861.32 31.19 31.02 0
+kv_hq_firedoor  -3846.00 31.19 31.02 0
+kv_hq_firedoor  -3835.57 31.19 31.02 0
+kv_hq_firedoor  -3871.84 19.52 31.02 0
+kv_hq_firedoor  -3871.84 41.36 31.02 0
+kv_hq_firedoor  -3835.57 19.52 31.02 0
+kv_hq_firedoor  -3835.57 41.36 31.02 0
+
+Lobby to main hallway (replaces the double doors)
+kv_hq_firedoor  -3853.35 19.52 31.02 0

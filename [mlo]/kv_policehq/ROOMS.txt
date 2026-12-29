@@ -1,0 +1,96 @@
+Name plates, in atlas order (left to right, top to bottom, 4 per row, 256x64 each).
+Texture: kv_hq_roomsigns inside stream/kv_policehq_textures.ytd
+
+  1  Custody Suite
+  2  Cell 1
+  3  Cell 2
+  4  Cell 3
+  5  Cell 4
+  6  Cell 5
+  7  Cell 6
+  8  Cell 7
+  9  Cell 8
+ 10  Cell 9
+ 11  Cell 10
+ 12  Cell 11
+ 13  Cell 12
+ 14  Front Garage
+ 15  Traffic office
+ 16  Briefing room
+ 17  Reception
+ 18  Interview Room 1
+ 19  Interview Room 2
+ 20  Report writing
+ 21  Front Office
+ 22  Property Store
+ 23  Evidence Room
+ 24  Vehicle Workshop
+ 25  Dog Unit
+ 26  Response Team
+ 27  Sergeants Office
+ 28  Locker Room Male
+ 29  Locker Room Female
+ 30  Parade Room
+ 31  Radio Store
+ 32  West Store
+ 33  East Store
+ 34  Drying Room
+ 35  Control Room
+ 36  CCTV Room
+ 37  Intelligence Unit
+ 38  Armoury
+ 39  Taser Store
+ 40  Search Room
+ 41  Medical Room
+ 42  Vehicle Bay
+ 43  Kit Store
+ 44  Cleaners Store
+ 45  Plant Room
+ 46  Uniform Store
+ 47  Shower Room
+ 48  Toilets
+ 49  Canteen
+ 50  Kitchen
+ 51  Custody intake
+ 52  Rear Garage
+ 53  Chief Superintendent
+ 54  Superintendent
+ 55  Chief Inspector
+ 56  Inspector
+ 57  Detective Inspector
+ 58  CID Office
+ 59  CID Sergeant
+ 60  Major Crime Team
+ 61  Briefing Room 2
+ 62  Incident Room
+ 63  Conference Room
+ 64  Training Room
+ 65  IT Office
+ 66  Server Room
+ 67  HR Office
+ 68  Admin Office
+ 69  Finance Office
+ 70  Records Archive
+ 71  Safeguarding Unit
+ 72  Fraud Unit
+ 73  Drugs Unit
+ 74  Cyber Crime Unit
+ 75  Forensics Lab
+ 76  Exhibits Store
+ 77  Photo Lab
+ 78  Firearms Office
+ 79  Roads Policing
+ 80  Neighbourhood Team
+ 81  Youth Liaison
+ 82  Federation Office
+ 83  Professional Standards
+ 84  Press Office
+ 85  Rest Room
+ 86  First Floor Kitchen
+ 87  Toilets Male
+ 88  Toilets Female
+ 89  Gym
+ 90  Stationery Store
+ 91  Quiet Room
+ 92  Stairs
+ 93  Shooting Range

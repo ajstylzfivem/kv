@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+body{margin:0;font-family:Segoe UI,Arial,sans-serif;color:#fff}
+#box{display:none;position:fixed;right:2vw;top:8vh;width:420px;height:80vh;flex-direction:column;background:#111a2b;border-top:4px solid #2f6fe0;border-radius:8px;padding:12px;box-sizing:border-box}
+h3{margin:0 0 8px}button{background:#24365c;color:#fff;border:0;border-radius:4px;padding:6px 10px;cursor:pointer}
+button:hover{background:#2f6fe0}input{padding:8px;margin:8px 0;border:0;border-radius:4px}
+#list{overflow-y:auto;flex:1}.row{display:flex;gap:4px;margin-bottom:4px}.row span,.row .name{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.card{display:flex;flex-direction:column;align-items:center;padding:4px;font-size:11px;min-width:0}
+.card img{width:100%;aspect-ratio:1;object-fit:contain}.card span{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thumb{width:48px;height:48px;object-fit:contain}
+</style></head><body>
+<div id="box">
+<h3>Police HQ props</h3>
+<div class="row"><button id="all">All props</button><button id="kv">KV props</button><button id="near">Placed nearby</button><span></span><button id="x">Close</button></div>
+<input id="q" placeholder="Search: table, chair, plant, desk...">
+<div id="quick" class="row"></div>
+<div id="list"></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+let props = [], kv = [], tab = 'kv';
+const post = (name, data = {}) => fetch(`https://${GetParentResourceName()}/${name}`, {method: 'POST', body: JSON.stringify(data)}).then(r => r.json());
+const load = f => fetch(f).then(r => r.text()).then(t => t.split('\n').filter(Boolean));
+Promise.all([load('kvprops.txt'), load('props.txt')]).then(([a, b]) => { kv = a; props = a.concat(b); render(); });
+function button(text, fn, cls) {
+  const b = document.createElement('button');
+  b.textContent = text; b.onclick = fn; if (cls) b.className = cls;
+  return b;
+}
+function row(...items) {
+  const d = document.createElement('div'); d.className = 'row'; d.append(...items); $('list').append(d);
+}
+// GTA props: preview pictures are loaded from fivem-tools.com as you browse. Set to '' to turn off.
+const GTA_PICTURES = 'https://fivem-tools.com/api/gameassets/objects/';
+const PAGE = 60;
+let limit = PAGE;
+function picture(m, cls) {
+  const i = document.createElement('img');
+  const own = kv.includes(m);
+  if (!own && !GTA_PICTURES) i.style.visibility = 'hidden';
+  else i.src = own ? `img/${m}.png` : `${GTA_PICTURES}${m.toLowerCase()}.webp`;
+  i.onerror = () => { i.style.visibility = 'hidden'; }; // no picture: the name still works i.loading = 'lazy'; if (cls) i.className = cls;
+  return i;
+}
+function card(m) {
+  const b = button('', () => post('spawn', {model: m}), 'card');
+  const s = document.createElement('span'); s.textContent = m.replace(/^kv_/, '').replace(/_/g, ' ');
+  b.title = m; b.append(picture(m), s);
+  return b;
+}
+async function render() {
+  const q = $('q').value.trim().toLowerCase().replace(/ /g, '_');
+  if (tab === 'near') {
+    const items = await post('nearby');
+    $('list').textContent = items.length ? '' : 'Nothing placed within 15m';
+    items.forEach(p => {
+      const s = document.createElement('span'); s.textContent = `${p.model} (${p.dist}m)`;
+      row(picture(p.model, 'thumb'), s, button('Move', () => post('move', {id: p.id})),
+        button('Delete', () => post('delete', {id: p.id}).then(() => setTimeout(render, 300))));
+    });
+    return;
+  }
+  $('list').textContent = '';
+  const found = (tab === 'kv' ? kv : props).filter(m => m.includes(q));
+  const g = document.createElement('div'); g.className = 'grid';
+  g.append(...found.slice(0, limit).map(card)); $('list').append(g);
+  if (found.length > limit) row(button(`Show more (${found.length - limit} left)`, () => {
+    const at = $('list').scrollTop;
+    limit += PAGE;
+    render().then(() => { $('list').scrollTop = at; });
+  }, 'name'));
+  if (!found.length && q) row(button(`Try exact name: ${q}`, () => post('spawn', {model: q}), 'name'));
+}
+['table', 'chair', 'desk', 'plant', 'monitor'].forEach(w => $('quick').append(button(w, () => { tab = 'all'; $('q').value = w; limit = PAGE; render(); })));
+$('kv').onclick = () => { tab = 'kv'; limit = PAGE; render(); };
+$('q').oninput = () => { if (tab === 'near') tab = 'all'; limit = PAGE; render(); };
+$('all').onclick = () => { tab = 'all'; limit = PAGE; render(); };
+$('near').onclick = () => { tab = 'near'; render(); };
+$('x').onclick = () => post('close');
+document.onkeydown = e => { if (e.key === 'Escape') post('close'); };
+window.onmessage = e => { $('box').style.display = e.data.open ? 'flex' : 'none'; if (e.data.open) render(); };
+</script>
+</body></html>
