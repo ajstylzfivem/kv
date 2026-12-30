@@ -115,6 +115,11 @@ RegisterNetEvent('kv_hqprops:save', function(d)
         props[p.id] = p
     end
     p.x, p.y, p.z, p.h = d.x, d.y, d.z, d.h
+    for _, k in ipairs({ 'sx', 'sy', 'sz' }) do
+        local v = d[k]
+        if type(v) == 'number' and v >= 0.1 and v <= 10.0 then p[k] = v ~= 1.0 and v or nil end
+    end
+    p.floor = nil -- a moved prop is saved at its real position
     save()
     TriggerClientEvent('kv_hqprops:set', -1, p)
 end)

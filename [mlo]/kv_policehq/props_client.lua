@@ -31,6 +31,18 @@ local function make(model, x, y, z, h)
     return obj
 end
 
+local scaled, editingId = {}, nil -- props that need their size re-applied
+
+local function isScaled(p) return (p.sx or 1) ~= 1 or (p.sy or 1) ~= 1 or (p.sz or 1) ~= 1 end
+
+-- places an object with its own width (sx), depth (sy) and height (sz)
+local function applyTransform(obj, x, y, z, h, sx, sy, sz)
+    local r = math.rad(h)
+    local s, co = math.sin(r), math.cos(r)
+    sx, sy, sz = sx or 1.0, sy or 1.0, sz or 1.0
+    SetEntityMatrix(obj, -s * sy, co * sy, 0.0, co * sx, s * sx, 0.0, 0.0, 0.0, sz + 0.0, x, y, z)
+end
+
 local function despawn(id)
     if spawned[id] and DoesEntityExist(spawned[id]) then DeleteEntity(spawned[id]) end
     spawned[id] = nil
@@ -38,28 +50,113 @@ end
 
 RegisterNetEvent('kv_hqprops:all', function(t)
     for id in pairs(spawned) do despawn(id) end
-    props = {}
-    for _, p in ipairs(t) do props[p.id] = p end
+    props, scaled = {}, {}
+    for _, p in ipairs(t) do props[p.id] = p if isScaled(p) then scaled[p.id] = true end end
 end)
-RegisterNetEvent('kv_hqprops:set', function(p) despawn(p.id) props[p.id] = p end)
-RegisterNetEvent('kv_hqprops:remove', function(id) despawn(id) props[id] = nil end)
+RegisterNetEvent('kv_hqprops:set', function(p) despawn(p.id) props[p.id] = p scaled[p.id] = isScaled(p) or nil end)
+RegisterNetEvent('kv_hqprops:remove', function(id) despawn(id) props[id] = nil scaled[id] = nil end)
 
--- only spawn props that are close to the player
+-- the game can reset an object's size, so it is applied every frame
+CreateThread(function()
+    while true do
+        local busy = false
+        for id in pairs(scaled) do
+            local p, obj = props[id], spawned[id]
+            if p and obj and id ~= editingId and DoesEntityExist(obj) then
+                applyTransform(obj, p.x, p.y, p.z, p.h, p.sx, p.sy, p.sz)
+                busy = true
+            end
+        end
+        Wait(busy and 0 or 500)
+    end
+end)
+
+-- streaming: only the props you could actually see are spawned
+local SMALL_RANGE, MID_RANGE, BIG_RANGE = 18.0, 35.0, 60.0 -- raise if you see things pop in
+local KEEP = 4.0             -- extra metres before removing, stops flicker at the edge
+local SPAWNS_PER_FRAME = 8   -- spreads the loading out so there is no hitch
+local UPPER = 34.2           -- props at or above this height are on the first floor
+
+local SMALL = {}
+for m in ([[
+    kv_acc_deskplaque kv_aed kv_alarm kv_breathalyzer
+    kv_bwv kv_bwv_dock kv_bwv_mount kv_cc_deskplaque
+    kv_cell_sink kv_cellcall kv_chronicle kv_computer
+    kv_cone kv_cuffs kv_custint_sign kv_custody_sign
+    kv_custodypanel kv_dcc_deskplaque kv_door_access kv_doorrelease
+    kv_drain kv_firealarm kv_firstaidkit kv_holding_sign
+    kv_insphat kv_invsuite_sign kv_laptop kv_latexgloveboxblue
+    kv_latexgloveboxgreen kv_nato kv_pchat kv_searcharea
+    kv_sepura kv_sgtepps kv_spray kv_stobookout
+    kv_stodischargebox kv_supthat kv_taser kv_tidy_sign
+    kv_toilet kv_toilet_paper kv_yellowphone prop_box_ammo03a
+    prop_gun_case_01 prop_fire_exting_1a
+]]):gmatch("%S+") do SMALL[m] = true end
+local MID = {}
+for m in ([[
+    kv_armourysign kv_brush kv_bucket kv_camera
+    kv_cell_cctv kv_custody_ent kv_custodyposter kv_int_chair
+    kv_kingportrait kv_lecturn kv_monitor kv_openhours
+    kv_panicstrip_3 kv_poshield kv_shovel kv_taserlocker
+    kv_unauthorised_entry_sign prop_bin_07a prop_watercooler v_med_cor_filingcab
+    prop_pot_plant_01a prop_pot_plant_02a prop_plant_int_01a prop_plant_int_02a
+]]):gmatch("%S+") do MID[m] = true end
+
+-- which floor you are on: 0 ground, 1 first, 2 roof, nil = outside or on the stairs (show all)
+local function floorOf(pos)
+    if pos.x < -3877.4 or pos.x > -3831.5 or pos.y < 10.0 or pos.y > 53.3 then return nil end
+    if pos.x > -3864.2 and pos.x < -3852.0 and pos.y > 46.0 and pos.z < 38.2 then return nil end -- stairs
+    if pos.z < 33.5 then return 0 end
+    if pos.z < 34.8 then return nil end
+    if pos.z < 38.2 then return 1 end
+    return 2
+end
+
+local function wanted(p, pos, floor, extra)
+    local range = SMALL[p.model] and SMALL_RANGE or MID[p.model] and MID_RANGE or BIG_RANGE
+    local big = math.max(p.sx or 1, p.sy or 1, p.sz or 1)
+    if big > 1.5 then range = math.max(range, BIG_RANGE) end
+    local dist = #(pos - vector3(p.x, p.y, p.z))
+    if dist > range + extra then return false end
+    -- a solid floor is in the way (only for props inside the building)
+    if floor and floorOf(vector3(p.x, p.y, 31.0)) ~= nil and p.z < 38.2 then
+        if floor ~= (p.z >= UPPER and 1 or 0) then return false end
+    end
+    return true, dist, range
+end
+
 CreateThread(function()
     TriggerServerEvent('kv_hqprops:request')
     while true do
         local pos = GetEntityCoords(PlayerPedId())
+        local floor = floorOf(pos)
+        local queue = {}
         for id, p in pairs(props) do
-            local near = #(pos - vector3(p.x, p.y, p.z)) < 100.0
-            if near and not (spawned[id] and DoesEntityExist(spawned[id])) then
-                local obj = make(p.model, p.x, p.y, p.z, p.h)
-                if props[id] == p then spawned[id] = obj
-                elseif obj then DeleteEntity(obj) end
-            elseif not near then
+            local exists = spawned[id] and DoesEntityExist(spawned[id])
+            local show, dist, range = wanted(p, pos, floor, exists and KEEP or 0.0)
+            if show and not exists then
+                queue[#queue + 1] = { id = id, p = p, dist = dist, range = range }
+            elseif not show and spawned[id] then
                 despawn(id)
             end
         end
-        Wait(1000)
+        table.sort(queue, function(a, b) return a.dist < b.dist end) -- nearest first
+        for i, q in ipairs(queue) do
+            local id, p = q.id, q.p
+            if props[id] == p then
+                -- "floor" props store the floor height: lift them so their base sits on it
+                if p.floor and load(GetHashKey(p.model)) then
+                    p.z = p.z - GetModelDimensions(GetHashKey(p.model)).z
+                    p.floor = nil
+                end
+                local obj = make(p.model, p.x, p.y, p.z, p.h)
+                if obj then SetEntityLodDist(obj, math.floor(q.range + KEEP)) end
+                if props[id] == p and not (spawned[id] and DoesEntityExist(spawned[id])) then spawned[id] = obj
+                elseif obj then DeleteEntity(obj) end
+            end
+            if i % SPAWNS_PER_FRAME == 0 then Wait(0) end
+        end
+        Wait(500)
     end
 end)
 
@@ -133,9 +230,13 @@ local function place(model, start, id)
             if IsDisabledControlPressed(0, 11) then target = target - forward * reach end -- page down
             SetEntityCoordsNoOffset(ghost, target.x, target.y, target.z, false, false, false)
             SetEntityHeading(ghost, heading % 360.0)
+            if start and isScaled(start) then
+                applyTransform(ghost, target.x, target.y, target.z, heading % 360.0, start.sx, start.sy, start.sz)
+            end
             if IsControlJustReleased(0, 191) then
                 TriggerServerEvent('kv_hqprops:save', { id = id, model = model,
-                    x = target.x, y = target.y, z = target.z, h = heading % 360.0 })
+                    x = target.x, y = target.y, z = target.z, h = heading % 360.0,
+                    sx = start and start.sx, sy = start and start.sy, sz = start and start.sz })
                 break
             end
             if canCancel and IsControlJustReleased(0, 177) then break end
@@ -153,48 +254,242 @@ local function clone(p, side)
         local x, y, floor = inFront(1.8)
         local z = floor - GetModelDimensions(GetHashKey(p.model)).z
         if math.abs(p.z - z) < 2.0 then z = p.z end -- same room: keep the original height
-        return place(p.model, { x = x, y = y, z = z, h = p.h })
+        return place(p.model, { x = x, y = y, z = z, h = p.h, sx = p.sx, sy = p.sy, sz = p.sz })
     end
     local min, max = GetModelDimensions(GetHashKey(p.model))
     local _, camRight = directions(GetGameplayCamRot(2).z)
     local front, across = directions(p.h)
     -- use whichever side of the prop is closest to your left/right, so the two sit flush
     local a, b = across.x * camRight.x + across.y * camRight.y, front.x * camRight.x + front.y * camRight.y
-    local axis, width = across, max.x - min.x
+    local axis, width = across, (max.x - min.x) * (p.sx or 1)
     local facing = a
-    if math.abs(b) > math.abs(a) then axis, width, facing = front, max.y - min.y, b end
+    if math.abs(b) > math.abs(a) then axis, width, facing = front, (max.y - min.y) * (p.sy or 1), b end
     local move = axis * (width * side * (facing < 0 and -1.0 or 1.0))
-    place(p.model, { x = p.x + move.x, y = p.y + move.y, z = p.z, h = p.h })
+    place(p.model, { x = p.x + move.x, y = p.y + move.y, z = p.z, h = p.h, sx = p.sx, sy = p.sy, sz = p.sz })
 end
 
--- the placed prop under the crosshair, if any
-local function aimedProp()
+-- ===== pistol editor =====
+local AXES = { 'x', 'y', 'z' }
+
+local function axisVectors(h)
+    local r = math.rad(h)
+    return { x = vector3(math.cos(r), math.sin(r), 0.0), y = vector3(-math.sin(r), math.cos(r), 0.0), z = vector3(0.0, 0.0, 1.0) }
+end
+
+local function dot(a, b) return a.x * b.x + a.y * b.y + a.z * b.z end
+
+-- model size; flat props get a little thickness so they can be clicked
+local function dims(model)
+    local mn, mx = GetModelDimensions(GetHashKey(model))
+    local lo, hi = { x = mn.x, y = mn.y, z = mn.z }, { x = mx.x, y = mx.y, z = mx.z }
+    for _, k in ipairs(AXES) do
+        if hi[k] - lo[k] < 0.02 then lo[k], hi[k] = lo[k] - 0.01, hi[k] + 0.01 end
+    end
+    return lo, hi
+end
+
+-- which prop, and which side of it, the camera is looking at
+local function pick()
     local from, rot = GetGameplayCamCoord(), GetGameplayCamRot(2)
     local pitch, yaw = math.rad(rot.x), math.rad(rot.z)
-    local to = from + vector3(-math.sin(yaw) * math.cos(pitch), math.cos(yaw) * math.cos(pitch), math.sin(pitch)) * 30.0
-    local ray = StartExpensiveSynchronousShapeTestLosProbe(from.x, from.y, from.z, to.x, to.y, to.z, 17, PlayerPedId(), 7)
-    local _, hit, _, _, entity = GetShapeTestResult(ray)
-    if hit ~= 1 then return nil end
+    local dir = vector3(-math.sin(yaw) * math.cos(pitch), math.cos(yaw) * math.cos(pitch), math.sin(pitch))
+
+    -- the building's own walls block the aim
+    local limit = 30.0
+    local ray = StartExpensiveSynchronousShapeTestLosProbe(from.x, from.y, from.z,
+        from.x + dir.x * limit, from.y + dir.y * limit, from.z + dir.z * limit, 1, PlayerPedId(), 7)
+    local _, hit, coords = GetShapeTestResult(ray)
+    if hit == 1 then limit = #(coords - from) + 0.15 end
+
+    local best, bestDist, bestAxis, bestSide = nil, limit, nil, nil
     for id, obj in pairs(spawned) do
-        if obj == entity then return props[id] end
+        local p = props[id]
+        if p and DoesEntityExist(obj) and #(from - vector3(p.x, p.y, p.z)) < 45.0 then
+            local lo, hi = dims(p.model)
+            local axes = axisVectors(p.h)
+            local rel = from - vector3(p.x, p.y, p.z)
+            local enter, leave, inAxis, inSide, outAxis, outSide = -1e9, 1e9, nil, nil, nil, nil
+            for _, k in ipairs(AXES) do
+                local s = p['s' .. k] or 1.0
+                local o, d = dot(rel, axes[k]), dot(dir, axes[k])
+                if math.abs(d) < 1e-6 then
+                    if o < lo[k] * s or o > hi[k] * s then leave = -1e9 end
+                else
+                    local t1, t2 = (lo[k] * s - o) / d, (hi[k] * s - o) / d
+                    local s1, s2 = -1, 1
+                    if t1 > t2 then t1, t2, s1, s2 = t2, t1, s2, s1 end
+                    if t1 > enter then enter, inAxis, inSide = t1, k, s1 end
+                    if t2 < leave then leave, outAxis, outSide = t2, k, s2 end
+                end
+            end
+            if leave >= enter and leave > 0 then
+                -- standing inside a large prop's box: use the far side
+                local t, axis, side = enter, inAxis, inSide
+                if enter < 0 then t, axis, side = leave, outAxis, outSide end
+                if axis and t < bestDist then best, bestDist, bestAxis, bestSide = p, t, axis, side end
+            end
+        end
+    end
+    return best, bestAxis, bestSide
+end
+
+-- outline the prop and colour the chosen side
+local function highlight(e, axis, side)
+    local lo, hi = dims(e.model)
+    local axes = axisVectors(e.h)
+    local function corner(v)
+        local pos = vector3(e.x, e.y, e.z)
+        for _, k in ipairs(AXES) do pos = pos + axes[k] * ((v[k] > 0 and hi[k] or lo[k]) * (e['s' .. k] or 1.0)) end
+        return pos
+    end
+    local others = {}
+    for _, k in ipairs(AXES) do if k ~= axis then others[#others + 1] = k end end
+    local quad = {}
+    for i, uv in ipairs({ { -1, -1 }, { 1, -1 }, { 1, 1 }, { -1, 1 } }) do
+        quad[i] = corner({ [axis] = side, [others[1]] = uv[1], [others[2]] = uv[2] })
+    end
+    local function poly(a, b, c)
+        DrawPoly(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z, 47, 111, 224, 110)
+    end
+    poly(quad[1], quad[2], quad[3]) poly(quad[3], quad[2], quad[1])
+    poly(quad[1], quad[3], quad[4]) poly(quad[4], quad[3], quad[1])
+    for _, k in ipairs(AXES) do
+        local o = {}
+        for _, j in ipairs(AXES) do if j ~= k then o[#o + 1] = j end end
+        for _, a in ipairs({ -1, 1 }) do
+            for _, b in ipairs({ -1, 1 }) do
+                local from = corner({ [k] = -1, [o[1]] = a, [o[2]] = b })
+                local to = corner({ [k] = 1, [o[1]] = a, [o[2]] = b })
+                DrawLine(from.x, from.y, from.z, to.x, to.y, to.z, 255, 255, 255, 220)
+            end
+        end
     end
 end
 
--- aim a pistol at a placed prop to clone or delete it
+local function clampScale(v) return math.min(10.0, math.max(0.1, v)) end
+
+-- push or pull one side; the opposite side stays where it is
+local function stretch(e, axis, side, metres)
+    local lo, hi = dims(e.model)
+    local length = hi[axis] - lo[axis]
+    if length <= 0.021 then return end -- a flat prop has no thickness to change
+    local key = 's' .. axis
+    local old = e[key]
+    local new = clampScale(old + metres / length)
+    local anchor = side > 0 and lo[axis] or hi[axis]
+    local move = axisVectors(e.h)[axis] * (anchor * (old - new))
+    e.x, e.y, e.z, e[key] = e.x + move.x, e.y + move.y, e.z + move.z, new
+end
+
+local function centreOffset(e)
+    local lo, hi = dims(e.model)
+    local axes = axisVectors(e.h)
+    return axes.x * ((lo.x + hi.x) / 2 * e.sx) + axes.y * ((lo.y + hi.y) / 2 * e.sy), lo.z
+end
+
+-- the whole prop bigger or smaller, staying on the same spot
+local function resize(e, factor)
+    local before, bottom = centreOffset(e)
+    local oldZ = e.sz
+    e.sx, e.sy, e.sz = clampScale(e.sx * factor), clampScale(e.sy * factor), clampScale(e.sz * factor)
+    local after = centreOffset(e)
+    e.x, e.y, e.z = e.x + before.x - after.x, e.y + before.y - after.y, e.z + bottom * (oldZ - e.sz)
+end
+
+local function turn(e, degrees)
+    local before = centreOffset(e)
+    e.h = (e.h + degrees) % 360.0
+    local after = centreOffset(e)
+    e.x, e.y = e.x + before.x - after.x, e.y + before.y - after.y
+end
+
+local function edit(p, axis, side)
+    placing = true
+    CreateThread(function()
+        local id, obj = p.id, spawned[p.id]
+        editingId = id
+        local function copy()
+            return { model = p.model, x = p.x, y = p.y, z = p.z, h = p.h, sx = p.sx or 1.0, sy = p.sy or 1.0, sz = p.sz or 1.0 }
+        end
+        local e, saved = copy(), false
+        while props[id] == p and DoesEntityExist(obj) do
+            Wait(0)
+            for _, k in ipairs({ 10, 11, 14, 15, 16, 17, 19, 20, 24, 25, 26, 27, 37, 38, 44, 45, 73, 140, 141, 142, 172, 173, 174, 175, 178, 257 }) do
+                DisableControlAction(0, k, true)
+            end
+            DisablePlayerFiring(PlayerId(), true)
+            help('Scroll: stretch side  Click: new side~n~Alt+Scroll: whole size  Q/E: turn~n~',
+                'Arrows: move  PgUp/PgDn: up/down  Shift: fine~n~',
+                'R: reset  C/Z/X: copy  Del: delete~n~Enter: save  Back: cancel')
+            local fine = IsControlPressed(0, 21)
+            local amount = fine and 0.02 or 0.2
+            local wheel = 0
+            if IsDisabledControlJustPressed(0, 15) then wheel = 1 elseif IsDisabledControlJustPressed(0, 14) then wheel = -1 end
+            if wheel ~= 0 then
+                if IsDisabledControlPressed(0, 19) then resize(e, 1.0 + wheel * (fine and 0.01 or 0.05))
+                else stretch(e, axis, side, wheel * amount) end
+            end
+            if IsDisabledControlJustPressed(0, 24) then
+                local other, a, s = pick()
+                if other and other.id == id then axis, side = a, s end
+            end
+            if IsDisabledControlPressed(0, 44) then turn(e, -(fine and 15.0 or 60.0) * GetFrameTime()) end
+            if IsDisabledControlPressed(0, 38) then turn(e, (fine and 15.0 or 60.0) * GetFrameTime()) end
+            local step = (fine and 0.15 or 1.0) * GetFrameTime()
+            local forward, right = directions(GetGameplayCamRot(2).z)
+            local move = vector3(0.0, 0.0, 0.0)
+            if IsDisabledControlPressed(0, 172) then move = move + forward * step end
+            if IsDisabledControlPressed(0, 173) then move = move - forward * step end
+            if IsDisabledControlPressed(0, 175) then move = move + right * step end
+            if IsDisabledControlPressed(0, 174) then move = move - right * step end
+            if IsDisabledControlPressed(0, 10) then move = move + vector3(0.0, 0.0, step) end
+            if IsDisabledControlPressed(0, 11) then move = move - vector3(0.0, 0.0, step) end
+            e.x, e.y, e.z = e.x + move.x, e.y + move.y, e.z + move.z
+            if IsDisabledControlJustPressed(0, 45) then e = copy() e.sx, e.sy, e.sz = 1.0, 1.0, 1.0 end
+
+            applyTransform(obj, e.x, e.y, e.z, e.h, e.sx, e.sy, e.sz)
+            highlight(e, axis, side)
+
+            if IsControlJustReleased(0, 191) then
+                e.id = id
+                TriggerServerEvent('kv_hqprops:save', e)
+                -- keep the new shape on screen until the server answers
+                p.x, p.y, p.z, p.h, p.sx, p.sy, p.sz = e.x, e.y, e.z, e.h, e.sx, e.sy, e.sz
+                scaled[id] = isScaled(p) or nil
+                saved = true
+                break
+            end
+            if IsControlJustReleased(0, 177) then break end
+            if IsDisabledControlJustPressed(0, 178) then TriggerServerEvent('kv_hqprops:delete', id) saved = true break end
+            local copySide = IsDisabledControlJustPressed(0, 26) and 0 or IsDisabledControlJustPressed(0, 20) and -1
+                or IsDisabledControlJustPressed(0, 73) and 1
+            if copySide then
+                applyTransform(obj, p.x, p.y, p.z, p.h, p.sx, p.sy, p.sz)
+                editingId, placing = nil, false
+                return clone(e, copySide) -- copies the shape you see now
+            end
+        end
+        if not saved and DoesEntityExist(obj) then applyTransform(obj, p.x, p.y, p.z, p.h, p.sx, p.sy, p.sz) end
+        editingId, placing = nil, false
+    end)
+end
+
+-- aim a pistol at a placed prop, then left click to edit it
 CreateThread(function()
     local pistols = GetHashKey('GROUP_PISTOL')
     while true do
         local wait = 300
         if canPlace and not placing and GetWeapontypeGroup(GetSelectedPedWeapon(PlayerPedId())) == pistols then
             wait = 0
-            local p = IsPlayerFreeAiming(PlayerId()) and aimedProp()
-            if p then
-                DisablePlayerFiring(PlayerId(), true) -- no accidental shots at the furniture
-                help('~INPUT_PICKUP~ Clone', '~n~~INPUT_CELLPHONE_LEFT~ Clone left', '~n~~INPUT_CELLPHONE_RIGHT~ Clone right~n~~INPUT_CELLPHONE_OPTION~ Delete')
-                if IsControlJustReleased(0, 38) then clone(p, 0)
-                elseif IsControlJustReleased(0, 174) then clone(p, -1)
-                elseif IsControlJustReleased(0, 175) then clone(p, 1)
-                elseif IsControlJustReleased(0, 178) then TriggerServerEvent('kv_hqprops:delete', p.id) end
+            if IsPlayerFreeAiming(PlayerId()) then
+                local p, axis, side = pick()
+                if p then
+                    DisablePlayerFiring(PlayerId(), true) -- no shots at the furniture
+                    DisableControlAction(0, 24, true)
+                    highlight(p, axis, side)
+                    help('Left click: edit this prop~n~', p.model, '')
+                    if IsDisabledControlJustPressed(0, 24) then edit(p, axis, side) end
+                end
             end
         end
         Wait(wait)
