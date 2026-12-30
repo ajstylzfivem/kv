@@ -31,16 +31,32 @@ local function make(model, x, y, z, h)
     return obj
 end
 
-local scaled, editingId = {}, nil -- props that need their size re-applied
+local AXES = { 'x', 'y', 'z' }
 
-local function isScaled(p) return (p.sx or 1) ~= 1 or (p.sy or 1) ~= 1 or (p.sz or 1) ~= 1 end
+-- the prop's own width, depth and height directions. h = turn, t = tilt (front up or down)
+local function axisVectors(h, t)
+    local r, u = math.rad(h), math.rad(t or 0.0)
+    local s, c, su, cu = math.sin(r), math.cos(r), math.sin(u), math.cos(u)
+    return { x = vector3(c, s, 0.0), y = vector3(-s * cu, c * cu, su), z = vector3(s * su, -c * su, cu) }
+end
+
+-- from the prop's origin to the middle of the model
+local function middle(e)
+    local lo, hi = dims(e.model)
+    local axes = axisVectors(e.h, e.t)
+    return axes.x * ((lo.x + hi.x) / 2 * (e.sx or 1.0)) + axes.y * ((lo.y + hi.y) / 2 * (e.sy or 1.0))
+        + axes.z * ((lo.z + hi.z) / 2 * (e.sz or 1.0))
+end
+
+local scaled, editingId = {}, nil -- props that need their size or tilt re-applied
+
+local function isScaled(p) return (p.sx or 1) ~= 1 or (p.sy or 1) ~= 1 or (p.sz or 1) ~= 1 or (p.t or 0) ~= 0 end
 
 -- places an object with its own width (sx), depth (sy) and height (sz)
-local function applyTransform(obj, x, y, z, h, sx, sy, sz)
-    local r = math.rad(h)
-    local s, co = math.sin(r), math.cos(r)
-    sx, sy, sz = sx or 1.0, sy or 1.0, sz or 1.0
-    SetEntityMatrix(obj, -s * sy, co * sy, 0.0, co * sx, s * sx, 0.0, 0.0, 0.0, sz + 0.0, x, y, z)
+local function applyTransform(obj, x, y, z, h, sx, sy, sz, t)
+    local a = axisVectors(h, t)
+    local right, forward, up = a.x * (sx or 1.0), a.y * (sy or 1.0), a.z * (sz or 1.0)
+    SetEntityMatrix(obj, forward.x, forward.y, forward.z, right.x, right.y, right.z, up.x, up.y, up.z, x, y, z)
 end
 
 local function despawn(id)
@@ -63,7 +79,7 @@ CreateThread(function()
         for id in pairs(scaled) do
             local p, obj = props[id], spawned[id]
             if p and obj and id ~= editingId and DoesEntityExist(obj) then
-                applyTransform(obj, p.x, p.y, p.z, p.h, p.sx, p.sy, p.sz)
+                applyTransform(obj, p.x, p.y, p.z, p.h, p.sx, p.sy, p.sz, p.t)
                 busy = true
             end
         end
@@ -200,6 +216,7 @@ local function place(model, start, id)
         if id and spawned[id] then SetEntityVisible(spawned[id], false, false) end
         local heading = GetEntityHeading(ghost)
         local wanted = heading -- scrolling moves this, and the prop glides to it
+        local tilt = start and start.t or 0.0
         -- the position is worked out once, so the prop stays put when you walk around
         local target
         local canCancel = false -- ignores the right mouse button still held from aiming
@@ -211,10 +228,10 @@ local function place(model, start, id)
         end
         while true do
             Wait(0)
-            for _, c in ipairs({ 10, 11, 172, 173, 174, 175, 27, 14, 15, 16, 17, 24, 25, 140, 141, 142, 257, 38, 44 }) do DisableControlAction(0, c, true) end
-            help('~INPUT_CELLPHONE_SELECT~ Place  ~INPUT_CELLPHONE_CANCEL~ Cancel~n~Q/E/scroll: turn Shift: fine~n~',
-                'Arrows up/down: height~n~Arrows left/right: left/right~n~',
-                'Page Up/Down: forwards/backwards')
+            for _, c in ipairs({ 10, 11, 172, 173, 174, 175, 27, 14, 15, 16, 17, 24, 25, 140, 141, 142, 257, 38, 44, 23, 47, 58, 75 }) do DisableControlAction(0, c, true) end
+            help('~INPUT_CELLPHONE_SELECT~ Place  ~INPUT_CELLPHONE_CANCEL~ Cancel~n~Q/E/scroll: turn~n~',
+                'Arrows up/down: height~n~Arrows left/right: left/right~n~F/G: tilt~n~',
+                'Page Up/Down: forwards/backwards  Shift: fine')
             local fine = IsControlPressed(0, 21)
             -- hold Q/E to turn smoothly, or scroll for small nudges
             local spin = (fine and 8.0 or 45.0) * GetFrameTime() -- degrees this frame
@@ -234,14 +251,22 @@ local function place(model, start, id)
             if IsDisabledControlPressed(0, 175) then target = target + right * reach end -- arrow right
             if IsDisabledControlPressed(0, 10) then target = target + forward * reach end -- page up
             if IsDisabledControlPressed(0, 11) then target = target - forward * reach end -- page down
-            SetEntityCoordsNoOffset(ghost, target.x, target.y, target.z, false, false, false)
-            SetEntityHeading(ghost, heading % 360.0)
-            if start and isScaled(start) then
-                applyTransform(ghost, target.x, target.y, target.z, heading % 360.0, start.sx, start.sy, start.sz)
+            -- hold F/G to tilt up and down, around the middle of the prop
+            local lean = 0.0
+            if IsDisabledControlPressed(0, 23) then lean = lean + spin end -- F
+            if IsDisabledControlPressed(0, 47) then lean = lean - spin end -- G
+            local shape = { model = model, h = heading, t = tilt, sx = start and start.sx, sy = start and start.sy, sz = start and start.sz }
+            if lean ~= 0.0 then
+                local before = middle(shape)
+                tilt = (tilt + lean + 180.0) % 360.0 - 180.0
+                shape.t = tilt
+                target = target + before - middle(shape)
             end
+            SetEntityCoordsNoOffset(ghost, target.x, target.y, target.z, false, false, false)
+            applyTransform(ghost, target.x, target.y, target.z, heading % 360.0, shape.sx, shape.sy, shape.sz, tilt)
             if IsControlJustReleased(0, 191) then
                 TriggerServerEvent('kv_hqprops:save', { id = id, model = model,
-                    x = target.x, y = target.y, z = target.z, h = heading % 360.0,
+                    x = target.x, y = target.y, z = target.z, h = heading % 360.0, t = tilt,
                     sx = start and start.sx, sy = start and start.sy, sz = start and start.sz })
                 break
             end
@@ -260,7 +285,7 @@ local function clone(p, side)
         local x, y, floor = inFront(1.8)
         local z = floor - GetModelDimensions(GetHashKey(p.model)).z
         if math.abs(p.z - z) < 2.0 then z = p.z end -- same room: keep the original height
-        return place(p.model, { x = x, y = y, z = z, h = p.h, sx = p.sx, sy = p.sy, sz = p.sz })
+        return place(p.model, { x = x, y = y, z = z, h = p.h, t = p.t, sx = p.sx, sy = p.sy, sz = p.sz })
     end
     local min, max = GetModelDimensions(GetHashKey(p.model))
     local _, camRight = directions(GetGameplayCamRot(2).z)
@@ -271,17 +296,10 @@ local function clone(p, side)
     local facing = a
     if math.abs(b) > math.abs(a) then axis, width, facing = front, (max.y - min.y) * (p.sy or 1), b end
     local move = axis * (width * side * (facing < 0 and -1.0 or 1.0))
-    place(p.model, { x = p.x + move.x, y = p.y + move.y, z = p.z, h = p.h, sx = p.sx, sy = p.sy, sz = p.sz })
+    place(p.model, { x = p.x + move.x, y = p.y + move.y, z = p.z, h = p.h, t = p.t, sx = p.sx, sy = p.sy, sz = p.sz })
 end
 
 -- ===== pistol editor =====
-local AXES = { 'x', 'y', 'z' }
-
-local function axisVectors(h)
-    local r = math.rad(h)
-    return { x = vector3(math.cos(r), math.sin(r), 0.0), y = vector3(-math.sin(r), math.cos(r), 0.0), z = vector3(0.0, 0.0, 1.0) }
-end
-
 local function dot(a, b) return a.x * b.x + a.y * b.y + a.z * b.z end
 
 -- model size; flat props get a little thickness so they can be clicked
@@ -312,7 +330,7 @@ local function pick()
         local p = props[id]
         if p and DoesEntityExist(obj) and #(from - vector3(p.x, p.y, p.z)) < 45.0 then
             local lo, hi = dims(p.model)
-            local axes = axisVectors(p.h)
+            local axes = axisVectors(p.h, p.t)
             local rel = from - vector3(p.x, p.y, p.z)
             local enter, leave, inAxis, inSide, outAxis, outSide = -1e9, 1e9, nil, nil, nil, nil
             for _, k in ipairs(AXES) do
@@ -342,7 +360,7 @@ end
 -- outline the prop and colour the chosen side
 local function highlight(e, axis, side)
     local lo, hi = dims(e.model)
-    local axes = axisVectors(e.h)
+    local axes = axisVectors(e.h, e.t)
     local function corner(v)
         local pos = vector3(e.x, e.y, e.z)
         for _, k in ipairs(AXES) do pos = pos + axes[k] * ((v[k] > 0 and hi[k] or lo[k]) * (e['s' .. k] or 1.0)) end
@@ -383,13 +401,13 @@ local function stretch(e, axis, side, metres)
     local old = e[key]
     local new = clampScale(old + metres / length)
     local anchor = side > 0 and lo[axis] or hi[axis]
-    local move = axisVectors(e.h)[axis] * (anchor * (old - new))
+    local move = axisVectors(e.h, e.t)[axis] * (anchor * (old - new))
     e.x, e.y, e.z, e[key] = e.x + move.x, e.y + move.y, e.z + move.z, new
 end
 
 local function centreOffset(e)
     local lo, hi = dims(e.model)
-    local axes = axisVectors(e.h)
+    local axes = axisVectors(e.h, e.t)
     return axes.x * ((lo.x + hi.x) / 2 * e.sx) + axes.y * ((lo.y + hi.y) / 2 * e.sy), lo.z
 end
 
@@ -409,22 +427,30 @@ local function turn(e, degrees)
     e.x, e.y = e.x + before.x - after.x, e.y + before.y - after.y
 end
 
+-- front up or down, keeping the middle of the prop where it is
+local function tiltBy(e, degrees)
+    local before = middle(e)
+    e.t = (e.t + degrees + 180.0) % 360.0 - 180.0
+    local after = middle(e)
+    e.x, e.y, e.z = e.x + before.x - after.x, e.y + before.y - after.y, e.z + before.z - after.z
+end
+
 local function edit(p, axis, side)
     placing = true
     CreateThread(function()
         local id, obj = p.id, spawned[p.id]
         editingId = id
         local function copy()
-            return { model = p.model, x = p.x, y = p.y, z = p.z, h = p.h, sx = p.sx or 1.0, sy = p.sy or 1.0, sz = p.sz or 1.0 }
+            return { model = p.model, x = p.x, y = p.y, z = p.z, h = p.h, t = p.t or 0.0, sx = p.sx or 1.0, sy = p.sy or 1.0, sz = p.sz or 1.0 }
         end
         local e, saved = copy(), false
         while props[id] == p and DoesEntityExist(obj) do
             Wait(0)
-            for _, k in ipairs({ 10, 11, 14, 15, 16, 17, 19, 20, 24, 25, 26, 27, 37, 38, 44, 45, 73, 140, 141, 142, 172, 173, 174, 175, 178, 257 }) do
+            for _, k in ipairs({ 10, 11, 14, 15, 16, 17, 19, 20, 24, 25, 26, 27, 37, 38, 44, 45, 73, 140, 141, 142, 172, 173, 174, 175, 178, 257, 23, 47, 58, 75 }) do
                 DisableControlAction(0, k, true)
             end
             DisablePlayerFiring(PlayerId(), true)
-            help('Scroll: stretch side  Click: new side~n~Alt+Scroll: whole size  Q/E: turn~n~',
+            help('Scroll: stretch side  Click: new side~n~Alt+Scroll: whole size  Q/E: turn  F/G: tilt~n~',
                 'Arrows: move  PgUp/PgDn: up/down  Shift: fine~n~',
                 'R: reset  C/Z/X: copy  Del: delete~n~Enter: save  Back: cancel')
             local fine = IsControlPressed(0, 21)
@@ -441,6 +467,8 @@ local function edit(p, axis, side)
             end
             if IsDisabledControlPressed(0, 44) then turn(e, -(fine and 15.0 or 60.0) * GetFrameTime()) end
             if IsDisabledControlPressed(0, 38) then turn(e, (fine and 15.0 or 60.0) * GetFrameTime()) end
+            if IsDisabledControlPressed(0, 23) then tiltBy(e, (fine and 8.0 or 45.0) * GetFrameTime()) end -- F
+            if IsDisabledControlPressed(0, 47) then tiltBy(e, -(fine and 8.0 or 45.0) * GetFrameTime()) end -- G
             local step = (fine and 0.15 or 1.0) * GetFrameTime()
             local forward, right = directions(GetGameplayCamRot(2).z)
             local move = vector3(0.0, 0.0, 0.0)
@@ -451,16 +479,16 @@ local function edit(p, axis, side)
             if IsDisabledControlPressed(0, 10) then move = move + vector3(0.0, 0.0, step) end
             if IsDisabledControlPressed(0, 11) then move = move - vector3(0.0, 0.0, step) end
             e.x, e.y, e.z = e.x + move.x, e.y + move.y, e.z + move.z
-            if IsDisabledControlJustPressed(0, 45) then e = copy() e.sx, e.sy, e.sz = 1.0, 1.0, 1.0 end
+            if IsDisabledControlJustPressed(0, 45) then e = copy() e.sx, e.sy, e.sz, e.t = 1.0, 1.0, 1.0, 0.0 end
 
-            applyTransform(obj, e.x, e.y, e.z, e.h, e.sx, e.sy, e.sz)
+            applyTransform(obj, e.x, e.y, e.z, e.h, e.sx, e.sy, e.sz, e.t)
             highlight(e, axis, side)
 
             if IsControlJustReleased(0, 191) then
                 e.id = id
                 TriggerServerEvent('kv_hqprops:save', e)
                 -- keep the new shape on screen until the server answers
-                p.x, p.y, p.z, p.h, p.sx, p.sy, p.sz = e.x, e.y, e.z, e.h, e.sx, e.sy, e.sz
+                p.x, p.y, p.z, p.h, p.t, p.sx, p.sy, p.sz = e.x, e.y, e.z, e.h, e.t, e.sx, e.sy, e.sz
                 scaled[id] = isScaled(p) or nil
                 saved = true
                 break
@@ -470,12 +498,12 @@ local function edit(p, axis, side)
             local copySide = IsDisabledControlJustPressed(0, 26) and 0 or IsDisabledControlJustPressed(0, 20) and -1
                 or IsDisabledControlJustPressed(0, 73) and 1
             if copySide then
-                applyTransform(obj, p.x, p.y, p.z, p.h, p.sx, p.sy, p.sz)
+                applyTransform(obj, p.x, p.y, p.z, p.h, p.sx, p.sy, p.sz, p.t)
                 editingId, placing = nil, false
                 return clone(e, copySide) -- copies the shape you see now
             end
         end
-        if not saved and DoesEntityExist(obj) then applyTransform(obj, p.x, p.y, p.z, p.h, p.sx, p.sy, p.sz) end
+        if not saved and DoesEntityExist(obj) then applyTransform(obj, p.x, p.y, p.z, p.h, p.sx, p.sy, p.sz, p.t) end
         editingId, placing = nil, false
     end)
 end
