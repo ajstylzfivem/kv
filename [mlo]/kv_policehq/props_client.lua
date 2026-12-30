@@ -199,6 +199,7 @@ local function place(model, start, id)
         SetEntityAlpha(ghost, 180, false)
         if id and spawned[id] then SetEntityVisible(spawned[id], false, false) end
         local heading = GetEntityHeading(ghost)
+        local wanted = heading -- scrolling moves this, and the prop glides to it
         -- the position is worked out once, so the prop stays put when you walk around
         local target
         local canCancel = false -- ignores the right mouse button still held from aiming
@@ -210,14 +211,19 @@ local function place(model, start, id)
         end
         while true do
             Wait(0)
-            for _, c in ipairs({ 10, 11, 172, 173, 174, 175, 27, 14, 15, 16, 17, 24, 25, 140, 141, 142, 257 }) do DisableControlAction(0, c, true) end
-            help('~INPUT_CELLPHONE_SELECT~ Place  ~INPUT_CELLPHONE_CANCEL~ Cancel~n~Scroll: rotate  Shift: fine~n~',
+            for _, c in ipairs({ 10, 11, 172, 173, 174, 175, 27, 14, 15, 16, 17, 24, 25, 140, 141, 142, 257, 38, 44 }) do DisableControlAction(0, c, true) end
+            help('~INPUT_CELLPHONE_SELECT~ Place  ~INPUT_CELLPHONE_CANCEL~ Cancel~n~Q/E/scroll: turn Shift: fine~n~',
                 'Arrows up/down: height~n~Arrows left/right: left/right~n~',
                 'Page Up/Down: forwards/backwards')
             local fine = IsControlPressed(0, 21)
-            local turn = fine and 1.0 or 7.5
-            if IsDisabledControlJustPressed(0, 14) then heading = heading - turn end
-            if IsDisabledControlJustPressed(0, 15) then heading = heading + turn end
+            -- hold Q/E to turn smoothly, or scroll for small nudges
+            local spin = (fine and 8.0 or 45.0) * GetFrameTime() -- degrees this frame
+            local nudge = fine and 0.25 or 2.0 -- degrees per scroll notch
+            if IsDisabledControlPressed(0, 44) then wanted, heading = wanted - spin, heading - spin end -- Q
+            if IsDisabledControlPressed(0, 38) then wanted, heading = wanted + spin, heading + spin end -- E
+            if IsDisabledControlJustPressed(0, 14) then wanted = wanted - nudge end
+            if IsDisabledControlJustPressed(0, 15) then wanted = wanted + nudge end
+            heading = heading + (wanted - heading) * math.min(1.0, 12.0 * GetFrameTime())
             local step = (fine and 0.1 or 0.5) * GetFrameTime()
             local reach = (fine and 0.4 or 1.5) * GetFrameTime()
             -- left/right and forwards/backwards follow the way the camera is looking
