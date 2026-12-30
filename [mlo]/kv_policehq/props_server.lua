@@ -116,6 +116,7 @@ RegisterNetEvent('kv_hqprops:save', function(d)
     end
     p.x, p.y, p.z, p.h = d.x, d.y, d.z, d.h
     if type(d.t) == 'number' and d.t >= -180.0 and d.t <= 180.0 then p.t = d.t ~= 0.0 and d.t or nil end
+    if type(d.r) == 'number' and d.r >= -180.0 and d.r <= 180.0 then p.r = d.r ~= 0.0 and d.r or nil end
     for _, k in ipairs({ 'sx', 'sy', 'sz' }) do
         local v = d[k]
         if type(v) == 'number' and v >= 0.1 and v <= 10.0 then p[k] = v ~= 1.0 and v or nil end
